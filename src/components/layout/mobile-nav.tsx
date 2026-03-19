@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { Phone } from "lucide-react"
+import { Phone, ChevronRight, Calendar } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Sheet,
@@ -10,7 +10,7 @@ import {
   SheetTitle,
   SheetFooter,
 } from "@/components/ui/sheet"
-import { NAV_ITEMS, LOCATIONS } from "@/lib/constants"
+import { NAV_ITEMS } from "@/lib/constants"
 
 interface MobileNavProps {
   open: boolean
@@ -24,83 +24,105 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-80 overflow-y-auto">
-        <SheetHeader>
+      <SheetContent side="right" className="w-80 overflow-y-auto p-0">
+        {/* Header with logo */}
+        <SheetHeader className="border-b border-border px-5 py-4">
           <SheetTitle>
             <Link
               href="/"
               onClick={closeNav}
-              className="flex items-center gap-2 text-primary"
+              className="flex items-center gap-2.5"
+              aria-label="Valley View Medical Centre - Home"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="size-5"
+              <span
+                className="inline-flex size-7 items-center justify-center rounded-md bg-primary"
                 aria-hidden="true"
               >
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-              <span className="font-semibold">Valley View Medical</span>
+                <span className="text-sm font-bold leading-none text-primary-foreground">
+                  +
+                </span>
+              </span>
+              <span className="flex items-baseline gap-1">
+                <span className="text-lg font-bold tracking-tight text-secondary">
+                  Valley View
+                </span>
+                <span className="text-lg font-normal text-primary">
+                  Medical
+                </span>
+              </span>
             </Link>
           </SheetTitle>
         </SheetHeader>
 
-        <nav aria-label="Mobile navigation" className="flex flex-col gap-1 px-4">
+        {/* Info pill */}
+        <div className="px-5 pt-4 pb-1">
+          <div className="inline-flex items-center rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-medium text-primary">
+            Walk-ins Welcome &bull; OHIP Accepted
+          </div>
+        </div>
+
+        {/* Navigation links */}
+        <nav aria-label="Mobile navigation" className="flex flex-col px-5 pt-2">
           {NAV_ITEMS.map((item) => (
             <div key={item.href}>
               <Link
                 href={item.href}
                 onClick={closeNav}
-                className="flex items-center rounded-md px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted hover:text-primary"
+                className="flex items-center justify-between border-b border-muted py-3 text-base font-medium text-foreground transition-colors hover:text-primary"
               >
-                {item.label}
+                <span>{item.label}</span>
+                <ChevronRight
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
               </Link>
 
               {item.children && item.children.length > 0 && (
-                <div className="ml-4 flex flex-col gap-0.5 border-l border-border pl-3">
-                  {item.children.map((child) => (
-                    <Link
-                      key={child.href}
-                      href={child.href}
-                      onClick={closeNav}
-                      className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-primary"
-                    >
-                      {child.label}
-                    </Link>
-                  ))}
+                <div className="border-b border-muted py-1">
+                  <div className="ml-1 border-l-2 border-primary pl-4">
+                    {item.children.map((child) => (
+                      <Link
+                        key={child.href}
+                        href={child.href}
+                        onClick={closeNav}
+                        className="flex items-center justify-between py-2.5 text-sm text-muted-foreground transition-colors hover:text-primary"
+                      >
+                        <span>{child.label}</span>
+                        <ChevronRight
+                          className="size-3.5 text-muted-foreground/50"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
           ))}
         </nav>
 
-        <SheetFooter className="border-t border-border">
-          <div className="flex flex-col gap-3">
-            <Button asChild className="w-full">
+        {/* Footer area */}
+        <SheetFooter className="mt-auto border-t border-border px-5 pb-6 pt-5">
+          <div className="flex flex-col gap-4">
+            <Button asChild size="lg" className="w-full rounded-full">
               <Link href="/book" onClick={closeNav}>
+                <Calendar className="size-4" aria-hidden="true" />
                 Book Now
               </Link>
             </Button>
 
-            <div className="flex flex-col gap-1.5">
-              {LOCATIONS.map((location) => (
-                <a
-                  key={location.id}
-                  href={`tel:${location.phone.replace(/-/g, "")}`}
-                  className="flex items-center gap-2 rounded-md px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:text-primary"
-                >
-                  <Phone className="size-3" aria-hidden="true" />
-                  <span>
-                    {location.shortName}: {location.phone}
-                  </span>
-                </a>
-              ))}
-            </div>
+            <a
+              href="tel:9054938140"
+              className="flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+              aria-label="Call 905-493-8140"
+            >
+              <Phone className="size-4" aria-hidden="true" />
+              <span>Call: 905-493-8140</span>
+            </a>
+
+            <p className="text-center text-xs text-muted-foreground">
+              3 Locations &bull; Mon&ndash;Sat
+            </p>
           </div>
         </SheetFooter>
       </SheetContent>

@@ -2,13 +2,7 @@ import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
 import type { ServiceItem } from "@/lib/constants"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 interface ServiceCardProps {
   service: ServiceItem
@@ -20,24 +14,31 @@ export function ServiceCard({ service }: ServiceCardProps) {
   return (
     <Link
       href={`/services/${service.slug}`}
-      className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-xl"
+      className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       aria-label={`Learn more about ${service.name}`}
     >
-      <Card className="relative h-full hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 hover:border-primary/30">
-        <CardHeader>
+      <Card className="relative h-full overflow-hidden border-t-[3px] border-t-primary bg-card transition-all duration-300 hover:-translate-y-1 hover:border-t-accent-warm hover:shadow-lg hover:bg-gradient-to-b hover:from-primary/[0.02] hover:to-transparent">
+        <CardHeader className="pb-2">
           <div
-            className="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center mb-2"
+            className="mb-3 flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-primary/5"
             aria-hidden="true"
           >
-            <Icon className="size-6" />
+            <Icon className="size-7 text-primary" />
           </div>
-          <CardTitle className="text-xl font-semibold">{service.name}</CardTitle>
-          <CardDescription>{service.shortDescription}</CardDescription>
+          <CardTitle className="text-lg font-semibold text-secondary">
+            {service.name}
+          </CardTitle>
         </CardHeader>
-        <CardContent className="mt-auto">
-          <span className="inline-flex items-center gap-1 text-sm font-medium text-primary opacity-0 translate-x-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-200">
+        <CardContent className="flex flex-1 flex-col justify-between gap-4 pt-0">
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            {service.shortDescription}
+          </p>
+          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-all duration-200 group-hover:gap-2.5">
             Learn more
-            <ArrowRight className="size-4" aria-hidden="true" />
+            <ArrowRight
+              className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
           </span>
         </CardContent>
       </Card>

@@ -8,25 +8,59 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-const BADGE_ICONS: Record<(typeof TRUST_BADGES)[number], LucideIcon> = {
-  "Walk-ins Welcome": DoorOpen,
-  "OHIP Accepted": ShieldCheck,
-  "Same-Day Care": Clock,
-  "3 Locations": MapPin,
-  "Family Friendly": Users,
+interface BadgeConfig {
+  icon: LucideIcon
+  color: string
+  dotColor: string
+}
+
+const BADGE_CONFIG: Record<(typeof TRUST_BADGES)[number], BadgeConfig> = {
+  "Walk-ins Welcome": {
+    icon: DoorOpen,
+    color: "text-primary",
+    dotColor: "bg-primary",
+  },
+  "OHIP Accepted": {
+    icon: ShieldCheck,
+    color: "text-success",
+    dotColor: "bg-success",
+  },
+  "Same-Day Care": {
+    icon: Clock,
+    color: "text-accent-warm",
+    dotColor: "bg-accent-warm",
+  },
+  "3 Locations": {
+    icon: MapPin,
+    color: "text-primary",
+    dotColor: "bg-primary",
+  },
+  "Family Friendly": {
+    icon: Users,
+    color: "text-success",
+    dotColor: "bg-success",
+  },
 }
 
 export function TrustBadges() {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2.5">
       {TRUST_BADGES.map((badge) => {
-        const Icon = BADGE_ICONS[badge]
+        const config = BADGE_CONFIG[badge]
+        const Icon = config.icon
         return (
           <span
             key={badge}
-            className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-sm font-medium text-muted-foreground"
+            className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-card px-3.5 py-1.5 text-sm font-medium text-foreground shadow-sm transition-shadow duration-200 hover:shadow-md"
           >
-            <Icon className="size-3.5" aria-hidden="true" />
+            <span
+              className={`flex size-5 items-center justify-center rounded-full ${config.dotColor}/15`}
+            >
+              <Icon
+                className={`size-3 ${config.color}`}
+                aria-hidden="true"
+              />
+            </span>
             {badge}
           </span>
         )
