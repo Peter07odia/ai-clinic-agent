@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, Calendar, Clock } from "lucide-react"
@@ -78,10 +79,15 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         </div>
       </header>
 
-      <div className="relative mb-8 aspect-video rounded-lg bg-muted">
-        <div className="flex h-full items-center justify-center text-muted-foreground/40">
-          <span>Cover Image</span>
-        </div>
+      <div className="relative mb-8 aspect-video overflow-hidden rounded-2xl bg-muted shadow-sm ring-1 ring-foreground/5">
+        <Image
+          src={post.coverImage}
+          alt={post.coverImageAlt}
+          fill
+          priority
+          sizes="(max-width: 1024px) 100vw, 768px"
+          className="object-cover"
+        />
       </div>
 
       <Separator className="mb-8" />
@@ -95,13 +101,13 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           This article is coming soon. Our medical team is preparing
           comprehensive, evidence-based content to help you make informed
           decisions about your health. Check back for the full article, or
-          visit one of our three Durham Region clinics for personalized medical
+          visit one of our Peterborough clinics for personalized medical
           advice.
         </p>
         <p className="leading-relaxed text-muted-foreground">
           In the meantime, if you have questions about the topics covered here,
           please do not hesitate to contact us or book a visit at any of our
-          Whitby, Oshawa, or Courtice locations. Walk-ins are always welcome
+          Lansdowne Mall or Peterborough Pharmacy locations. Walk-ins are always welcome
           during clinic hours.
         </p>
       </div>

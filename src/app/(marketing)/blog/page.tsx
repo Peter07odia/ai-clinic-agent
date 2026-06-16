@@ -17,7 +17,7 @@ import {
 export const metadata: Metadata = {
   title: "Health Resources & Blog",
   description:
-    "Health tips, wellness guides, and medical resources from Valley View Medical Centre. Stay informed about flu season, walk-in vs ER visits, virtual care, and more.",
+    "Health tips, wellness guides, and medical resources from Valley View Medical Centre. Stay informed about flu season, walk-in vs ER visits, and more.",
 }
 
 function formatDate(dateString: string): string {
@@ -34,6 +34,7 @@ export default function BlogPage() {
       <PageHero
         title="Health Resources & Blog"
         description="Stay informed with health tips, wellness guides, and updates from our medical team. Knowledge is a key part of preventive care."
+        imageSrc="/images/sections/blog-resources-illustration.png"
       />
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -47,9 +48,13 @@ export default function BlogPage() {
             >
               <Card className="h-full overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-primary/30">
                 <div className="relative aspect-video bg-muted">
-                  <div className="flex h-full items-center justify-center text-muted-foreground/40">
-                    <span className="text-sm">Cover Image</span>
-                  </div>
+                  <Image
+                    src={post.coverImage}
+                    alt=""
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 33vw"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
                 </div>
                 <CardHeader>
                   <div className="flex items-center gap-2">

@@ -5,22 +5,22 @@ import { ThemeProvider } from "next-themes"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { Toaster } from "@/components/ui/sonner"
 import { ChatWidget } from "@/components/chat/chat-widget"
+import { PreferredLocationProvider } from "@/components/providers/preferred-location-provider"
 import "./globals.css"
 
 export const metadata: Metadata = {
   title: {
-    default: "Valley View Medical Centre — Walk-In Clinic & Family Practice",
+    default: "Valleyview Medical Centre Peterborough — Walk-In Clinic & Family Practice",
     template: "%s | Valley View Medical Centre",
   },
   description:
-    "Walk-in clinic and family practice with 3 locations in Durham Region, Ontario. Same-day care, OHIP accepted, online booking available. Whitby, Oshawa & Courtice.",
+    "Valleyview Medical Centre has two Peterborough clinic locations: Lansdowne Mall and Peterborough Pharmacy. Walk-in clinic and family practice care, OHIP accepted.",
   keywords: [
     "walk-in clinic",
     "family doctor",
-    "Whitby",
-    "Oshawa",
-    "Courtice",
-    "Durham Region",
+    "Peterborough",
+    "Lansdowne Mall",
+    "Peterborough Pharmacy",
     "OHIP",
     "same-day care",
     "medical centre",
@@ -44,18 +44,23 @@ export default function RootLayout({
       className={`${GeistSans.variable} ${GeistMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-dvh flex flex-col antialiased">
+      <body
+        className="min-h-dvh flex flex-col antialiased"
+        suppressHydrationWarning
+      >
         <ThemeProvider
           attribute="class"
           defaultTheme="light"
           enableSystem
           disableTransitionOnChange
         >
-          <TooltipProvider>
-            {children}
-            <ChatWidget />
-            <Toaster />
-          </TooltipProvider>
+          <PreferredLocationProvider>
+            <TooltipProvider>
+              {children}
+              <ChatWidget />
+              <Toaster />
+            </TooltipProvider>
+          </PreferredLocationProvider>
         </ThemeProvider>
       </body>
     </html>

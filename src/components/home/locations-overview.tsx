@@ -1,11 +1,13 @@
 "use client"
 
-import Link from "next/link"
 import {
   LOCATIONS,
+  formatLocationAddress,
   isLocationOpen,
   getTodayHours,
   formatTime,
+  getGoogleMapsDirectionsUrl,
+  hasPublishedHours,
 } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 import { SectionHeading } from "@/components/shared/section-heading"
@@ -17,6 +19,7 @@ import {
   Navigation,
   ExternalLink,
   Map,
+  Sparkles,
 } from "lucide-react"
 
 export function LocationsOverview() {
@@ -24,15 +27,18 @@ export function LocationsOverview() {
     <section className="py-16 md:py-24" aria-labelledby="locations-heading">
       <div className="container mx-auto px-4">
         <SectionHeading
-          title="Find Us Near You"
-          subtitle="3 locations across Durham Region"
+          title="Choose Your Peterborough Clinic"
+          subtitle="Two Valleyview Medical Centre locations serving Peterborough patients with shared management and local contact details."
         />
 
         {/* Location cards grid */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {LOCATIONS.map((location) => {
             const isOpen = isLocationOpen(location)
             const todayHours = getTodayHours(location)
+            const isComingSoon = location.isComingSoon
+            const hoursPublished = hasPublishedHours(location)
+            const directionsUrl = getGoogleMapsDirectionsUrl(location)
 
             return (
               <div
@@ -43,14 +49,26 @@ export function LocationsOverview() {
                 <div
                   className={cn(
                     "flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium text-white",
-                    isOpen ? "bg-success" : "bg-destructive"
+                    isComingSoon
+                      ? "bg-accent-warm"
+                      : hoursPublished && isOpen
+                        ? "bg-success"
+                        : "bg-primary"
                   )}
                 >
-                  <span
-                    className="size-2 rounded-full bg-white/80"
-                    aria-hidden="true"
-                  />
-                  {isOpen ? "Open Now" : "Currently Closed"}
+                  {isComingSoon ? (
+                    <Sparkles className="size-4" aria-hidden="true" />
+                  ) : (
+                    <span
+                      className="size-2 rounded-full bg-white/80"
+                      aria-hidden="true"
+                    />
+                  )}
+                  {isComingSoon
+                    ? "Coming Soon"
+                    : hoursPublished && isOpen
+                      ? "Open Now"
+                      : "Contact Clinic"}
                 </div>
 
                 {/* Card body */}
@@ -67,24 +85,25 @@ export function LocationsOverview() {
                         aria-hidden="true"
                       />
                       <span>
-                        {location.address}, {location.city},{" "}
-                        {location.province} {location.postalCode}
+                        {formatLocationAddress(location)}
                       </span>
                     </div>
 
                     {/* Phone */}
-                    <div className="flex items-center gap-3">
-                      <Phone
-                        className="size-4 shrink-0 text-primary"
-                        aria-hidden="true"
-                      />
-                      <a
-                        href={`tel:${location.phone.replace(/-/g, "")}`}
-                        className="font-medium text-foreground transition-colors hover:text-primary"
-                      >
-                        {location.phone}
-                      </a>
-                    </div>
+                    {location.phone ? (
+                      <div className="flex items-center gap-3">
+                        <Phone
+                          className="size-4 shrink-0 text-primary"
+                          aria-hidden="true"
+                        />
+                        <a
+                          href={`tel:${location.phone.replace(/-/g, "")}`}
+                          className="font-medium text-foreground transition-colors hover:text-primary"
+                        >
+                          {location.phone}
+                        </a>
+                      </div>
+                    ) : null}
 
                     {/* Today's hours */}
                     <div className="flex items-center gap-3">
@@ -93,38 +112,67 @@ export function LocationsOverview() {
                         aria-hidden="true"
                       />
                       <span className="font-medium text-foreground">
-                        {todayHours && !todayHours.isClosed
+                        {isComingSoon
+                          ? "Hours coming soon"
+                          : !hoursPublished
+                          ? "Call clinic for hours"
+                          : todayHours && !todayHours.isClosed
                           ? `Today: ${formatTime(todayHours.open)} - ${formatTime(todayHours.close)}`
                           : "Closed Today"}
                       </span>
                     </div>
+                    {isComingSoon && location.comingSoonMessage ? (
+                      <p className="rounded-lg bg-primary/5 px-3 py-2 text-xs leading-relaxed text-foreground">
+                        {location.comingSoonMessage}
+                      </p>
+                    ) : null}
                   </div>
 
                   {/* Action buttons */}
                   <div className="mt-auto flex gap-3 pt-2">
-                    <Button
-                      asChild
-                      variant="outline"
-                      size="sm"
-                      className="flex-1"
-                    >
-                      <a
-                        href={location.googleMapsUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <Navigation
-                          className="size-3.5"
-                          aria-hidden="true"
-                        />
-                        Get Directions
-                      </a>
-                    </Button>
-                    <Button asChild size="sm" className="flex-1">
-                      <Link href={`/book?location=${location.slug}`}>
-                        Book Here
-                      </Link>
-                    </Button>
+                    {isComingSoon ? (
+                      <Button disabled size="sm" className="w-full">
+                        Booking Opens Soon
+                      </Button>
+                    ) : (
+                      <>
+                        <Button
+                          asChild
+                          variant="outline"
+                          size="sm"
+                          className="flex-1"
+                        >
+                          <a
+                            href={directionsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <Navigation
+                              className="size-3.5"
+                              aria-hidden="true"
+                            />
+                            Get Directions
+                          </a>
+                        </Button>
+                        {location.bookingUrl ? (
+                          <Button asChild size="sm" className="flex-1">
+                            <a
+                              href={location.bookingUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Book Here
+                            </a>
+                          </Button>
+                        ) : location.phone ? (
+                          <Button asChild size="sm" className="flex-1">
+                            <a href={`tel:${location.phone.replace(/-/g, "")}`}>
+                              Call Clinic
+                            </a>
+                          </Button>
+                        ) : null}
+                      </>
+                    )}
                   </div>
                 </div>
 
@@ -138,34 +186,58 @@ export function LocationsOverview() {
           })}
         </div>
 
-        {/* Map placeholder */}
-        <div className="mt-10 overflow-hidden rounded-2xl bg-muted ring-1 ring-foreground/5">
-          <div className="flex flex-col items-center justify-center gap-4 px-6 py-12 text-center md:py-16">
+        <div className="mt-10 overflow-hidden rounded-2xl ring-1 ring-foreground/5">
+          <div className="relative px-6 py-12 md:px-10 md:py-14">
             <div
-              className="flex size-16 items-center justify-center rounded-full bg-primary/10"
+              className="absolute inset-0 bg-cover bg-center"
+              style={{
+                backgroundImage:
+                  "url('/images/sections/locations-network-illustration.svg')",
+              }}
               aria-hidden="true"
-            >
-              <Map className="size-8 text-primary" />
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold text-foreground">
-                All 3 Locations in Durham Region
-              </h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Whitby, Oshawa, and Courtice -- conveniently located to serve
-                you
-              </p>
-            </div>
-            <Button asChild variant="outline" size="lg">
-              <a
-                href="https://www.google.com/maps/search/Valley+View+Medical+Centre+Durham+Region"
-                target="_blank"
-                rel="noopener noreferrer"
+            />
+            <div
+              className="absolute inset-0 bg-gradient-to-r from-secondary/78 via-secondary/55 to-secondary/24"
+              aria-hidden="true"
+            />
+            <div className="relative flex max-w-lg flex-col gap-4 text-left text-primary-foreground">
+              <div
+                className="flex size-16 items-center justify-center rounded-full bg-white/10 backdrop-blur-sm"
+                aria-hidden="true"
               >
-                <ExternalLink className="size-4" aria-hidden="true" />
-                View on Google Maps
-              </a>
-            </Button>
+                <Map className="size-8 text-white" />
+              </div>
+              <div>
+                <h3 className="text-xl font-semibold">
+                  Two Peterborough clinics, one coordinated team
+                </h3>
+                <p className="mt-2 text-sm text-primary-foreground/80">
+                  Lansdowne Mall and Peterborough Pharmacy each have their own
+                  contact details, while management and administrative support
+                  remain coordinated across both locations.
+                </p>
+              </div>
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                {LOCATIONS.map((location) => (
+                  <Button
+                    key={location.id}
+                    asChild
+                    variant="secondary"
+                    size="lg"
+                    className="h-auto min-h-12 justify-start rounded-2xl px-5 text-left text-sm sm:text-base"
+                  >
+                    <a
+                      href={getGoogleMapsDirectionsUrl(location)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <ExternalLink className="size-4" aria-hidden="true" />
+                      Directions to {location.shortName}
+                    </a>
+                  </Button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>

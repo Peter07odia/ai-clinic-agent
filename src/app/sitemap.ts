@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next"
 import { SERVICES, LOCATIONS, BLOG_POSTS } from "@/lib/constants"
+import { TEAM_MEMBER_BIOS } from "@/lib/team"
 
 const BASE_URL = "https://valleyviewmedical.ca"
 
@@ -8,11 +9,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: BASE_URL, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 1 },
     { url: `${BASE_URL}/services`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.8 },
     { url: `${BASE_URL}/locations`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.8 },
+    { url: `${BASE_URL}/team`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.7 },
+    { url: `${BASE_URL}/clinic-policies`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.7 },
     { url: `${BASE_URL}/book`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.9 },
     { url: `${BASE_URL}/about`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.6 },
     { url: `${BASE_URL}/contact`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.7 },
     { url: `${BASE_URL}/faq`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.6 },
-    { url: `${BASE_URL}/virtual-care`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.7 },
     { url: `${BASE_URL}/blog`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.7 },
   ]
 
@@ -37,5 +39,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.5,
   }))
 
-  return [...staticPages, ...servicePages, ...locationPages, ...blogPages]
+  const staffPages = TEAM_MEMBER_BIOS.map((bio) => ({
+    url: `${BASE_URL}/staff/${bio.id}`,
+    lastModified: new Date(),
+    changeFrequency: "monthly" as const,
+    priority: 0.5,
+  }))
+
+  return [
+    ...staticPages,
+    ...servicePages,
+    ...locationPages,
+    ...blogPages,
+    ...staffPages,
+  ]
 }

@@ -1,8 +1,9 @@
 "use client"
 
 import Link from "next/link"
-import { Phone, ChevronRight, Calendar } from "lucide-react"
+import { Phone, ChevronRight, Calendar, MapPin, Mail, Pill } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { SiteLogo } from "@/components/layout/site-logo"
 import {
   Sheet,
   SheetContent,
@@ -10,7 +11,8 @@ import {
   SheetTitle,
   SheetFooter,
 } from "@/components/ui/sheet"
-import { NAV_ITEMS } from "@/lib/constants"
+import { formatLocationAddress, NAV_ITEMS } from "@/lib/constants"
+import { usePreferredLocation } from "@/components/providers/preferred-location-provider"
 
 interface MobileNavProps {
   open: boolean
@@ -18,6 +20,8 @@ interface MobileNavProps {
 }
 
 export function MobileNav({ open, onOpenChange }: MobileNavProps) {
+  const { preferredLocation } = usePreferredLocation()
+
   function closeNav() {
     onOpenChange(false)
   }
@@ -31,25 +35,10 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
             <Link
               href="/"
               onClick={closeNav}
-              className="flex items-center gap-2.5"
+              className="flex items-center"
               aria-label="Valley View Medical Centre - Home"
             >
-              <span
-                className="inline-flex size-7 items-center justify-center rounded-md bg-primary"
-                aria-hidden="true"
-              >
-                <span className="text-sm font-bold leading-none text-primary-foreground">
-                  +
-                </span>
-              </span>
-              <span className="flex items-baseline gap-1">
-                <span className="text-lg font-bold tracking-tight text-secondary">
-                  Valley View
-                </span>
-                <span className="text-lg font-normal text-primary">
-                  Medical
-                </span>
-              </span>
+              <SiteLogo className="h-12" sizes="48px" />
             </Link>
           </SheetTitle>
         </SheetHeader>
@@ -57,7 +46,9 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
         {/* Info pill */}
         <div className="px-5 pt-4 pb-1">
           <div className="inline-flex items-center rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-medium text-primary">
-            Walk-ins Welcome &bull; OHIP Accepted
+            {preferredLocation
+              ? `Preferred Clinic: ${preferredLocation.shortName}`
+              : "Walk-ins Welcome • Choose Your Clinic"}
           </div>
         </div>
 
@@ -104,6 +95,38 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
         {/* Footer area */}
         <SheetFooter className="mt-auto border-t border-border px-5 pb-6 pt-5">
           <div className="flex flex-col gap-4">
+            {preferredLocation ? (
+              <div className="rounded-2xl border border-primary/10 bg-primary/5 p-4 text-sm text-muted-foreground">
+                <p className="font-semibold text-foreground">
+                  {preferredLocation.shortName}
+                </p>
+                <p className="mt-2 flex items-start gap-2">
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span>
+                    {formatLocationAddress(preferredLocation)}
+                  </span>
+                </p>
+                {preferredLocation.phone ? (
+                  <p className="mt-2 flex items-center gap-2">
+                    <Phone className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span>{preferredLocation.phone}</span>
+                  </p>
+                ) : null}
+                {preferredLocation.email ? (
+                  <p className="mt-2 flex items-center gap-2">
+                    <Mail className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span>{preferredLocation.email}</span>
+                  </p>
+                ) : null}
+                {preferredLocation.pharmacyName ? (
+                  <p className="mt-2 flex items-center gap-2">
+                    <Pill className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span>{preferredLocation.pharmacyName}</span>
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+
             <Button asChild size="lg" className="w-full rounded-full">
               <Link href="/book" onClick={closeNav}>
                 <Calendar className="size-4" aria-hidden="true" />
@@ -112,16 +135,30 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
             </Button>
 
             <a
-              href="tel:9054938140"
+              href={
+                preferredLocation?.phone
+                  ? `tel:${preferredLocation.phone.replace(/-/g, "")}`
+                  : "/contact"
+              }
               className="flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-              aria-label="Call 905-493-8140"
+              aria-label={
+                preferredLocation?.phone
+                  ? `Call ${preferredLocation.shortName} at ${preferredLocation.phone}`
+                  : "View clinic contact information"
+              }
             >
               <Phone className="size-4" aria-hidden="true" />
-              <span>Call: 905-493-8140</span>
+              <span>
+                {preferredLocation?.phone
+                  ? `Call: ${preferredLocation.phone}`
+                  : "View clinic contacts"}
+              </span>
             </a>
 
             <p className="text-center text-xs text-muted-foreground">
-              3 Locations &bull; Mon&ndash;Sat
+              {preferredLocation
+                ? `${preferredLocation.shortName} selected`
+                : "2 Peterborough clinics"}
             </p>
           </div>
         </SheetFooter>

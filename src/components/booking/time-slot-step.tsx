@@ -1,8 +1,10 @@
 "use client"
 
-import { useMemo } from "react"
-import { CalendarDays, Clock } from "lucide-react"
+import { useState, useMemo } from "react"
+import { CalendarDays, ChevronLeft, ChevronRight, Clock } from "lucide-react"
+
 import { cn } from "@/lib/utils"
+import { Calendar } from "@/components/ui/calendar"
 
 interface TimeSlotStepProps {
   selectedDate: string
@@ -11,43 +13,59 @@ interface TimeSlotStepProps {
   onTimeSelect: (time: string) => void
 }
 
-function getNext7Days(): { dateStr: string; label: string; dayName: string; isSaturday: boolean; isSunday: boolean }[] {
-  const days: { dateStr: string; label: string; dayName: string; isSaturday: boolean; isSunday: boolean }[] = []
-  const today = new Date()
+function formatDateKey(date: Date): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
 
-  for (let i = 0; i < 7; i++) {
-    const date = new Date(today)
-    date.setDate(today.getDate() + i)
-
-    const dateStr = date.toISOString().split("T")[0]
-    const dayName = date.toLocaleDateString("en-CA", { weekday: "short" })
-    const dayNum = date.getDate()
-    const month = date.toLocaleDateString("en-CA", { month: "short" })
-    const dayOfWeek = date.getDay()
-
-    days.push({
-      dateStr,
-      label: `${dayName}, ${month} ${dayNum}`,
-      dayName,
-      isSaturday: dayOfWeek === 6,
-      isSunday: dayOfWeek === 0,
-    })
-  }
-
-  return days
+  return `${year}-${month}-${day}`
 }
 
-function generateTimeSlots(isSaturday: boolean): { morning: string[]; afternoon: string[] } {
+function parseDateKey(dateStr: string): Date | undefined {
+  if (!dateStr) return undefined
+
+  const [year, month, day] = dateStr.split("-").map(Number)
+  if (!year || !month || !day) return undefined
+
+  return new Date(year, month - 1, day)
+}
+
+function formatSelectedDate(date: Date): string {
+  return date.toLocaleDateString("en-CA", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  })
+}
+
+function formatMonthLabel(date: Date): string {
+  return date.toLocaleDateString("en-CA", {
+    month: "long",
+    year: "numeric",
+  })
+}
+
+function getDayFlags(date: Date) {
+  const dayOfWeek = date.getDay()
+
+  return {
+    isSaturday: dayOfWeek === 6,
+    isSunday: dayOfWeek === 0,
+  }
+}
+
+function generateTimeSlots(
+  isSaturday: boolean
+): { morning: string[]; afternoon: string[] } {
   const morning: string[] = []
   const afternoon: string[] = []
 
-  // Morning: 9:00 AM to 11:30 AM (last slot)
   for (let hour = 9; hour < 12; hour++) {
     morning.push(`${hour}:00`)
     morning.push(`${hour}:30`)
   }
 
-  // Afternoon: 1:00 PM to 4:30 PM (last slot) -- skip on Saturday
   if (!isSaturday) {
     for (let hour = 13; hour < 17; hour++) {
       afternoon.push(`${hour}:00`)
@@ -71,75 +89,193 @@ export function TimeSlotStep({
   onDateSelect,
   onTimeSelect,
 }: TimeSlotStepProps) {
-  const days = useMemo(() => getNext7Days(), [])
+  const today = useMemo(() => {
+    const date = new Date()
+    date.setHours(0, 0, 0, 0)
+    return date
+  }, [])
 
-  const selectedDayInfo = days.find((d) => d.dateStr === selectedDate)
+  const endMonth = useMemo(() => {
+    const date = new Date(today)
+    date.setMonth(date.getMonth() + 5)
+    return date
+  }, [today])
+
+  const [displayMonth, setDisplayMonth] = useState<Date>(today)
+
+  const firstBookableMonth = useMemo(
+    () => new Date(today.getFullYear(), today.getMonth(), 1),
+    [today]
+  )
+
+  const lastBookableMonth = useMemo(
+    () => new Date(endMonth.getFullYear(), endMonth.getMonth(), 1),
+    [endMonth]
+  )
+
+  const visibleMonth = useMemo(
+    () => new Date(displayMonth.getFullYear(), displayMonth.getMonth(), 1),
+    [displayMonth]
+  )
+
+  const canGoToPreviousMonth = visibleMonth > firstBookableMonth
+  const canGoToNextMonth = visibleMonth < lastBookableMonth
+
+  const selectedCalendarDate = useMemo(
+    () => parseDateKey(selectedDate),
+    [selectedDate]
+  )
+
+  const selectedDayInfo = selectedCalendarDate
+    ? getDayFlags(selectedCalendarDate)
+    : null
+
   const isSunday = selectedDayInfo?.isSunday ?? false
   const isSaturday = selectedDayInfo?.isSaturday ?? false
+
   const timeSlots = useMemo(
-    () => (selectedDate ? generateTimeSlots(isSaturday) : { morning: [], afternoon: [] }),
+    () =>
+      selectedDate
+        ? generateTimeSlots(isSaturday)
+        : { morning: [], afternoon: [] },
     [selectedDate, isSaturday]
   )
 
   return (
     <div className="space-y-6">
-      {/* Date Selection */}
       <div className="space-y-3">
         <div>
           <h2 className="text-lg font-semibold text-foreground">
             Pick a Date
           </h2>
           <p className="text-sm text-muted-foreground">
-            Select from the next 7 days. Sundays are closed.
+            Choose any upcoming date. Sundays are unavailable for online
+            booking.
           </p>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-7">
-          {days.map((day) => {
-            const isSelected = selectedDate === day.dateStr
-            const isDisabled = day.isSunday
-
-            return (
+        <div className="space-y-3">
+          <div className="mx-auto w-fit max-w-full rounded-[1.75rem] border border-border/70 bg-card/95 px-3 py-3 shadow-[0_18px_48px_-30px_rgba(28,46,74,0.18)] ring-1 ring-foreground/5 sm:px-4 sm:py-4">
+            <div className="mb-4 flex min-w-[19.75rem] items-center gap-3 sm:mb-5 sm:min-w-[23rem]">
               <button
-                key={day.dateStr}
                 type="button"
-                disabled={isDisabled}
                 onClick={() => {
-                  onDateSelect(day.dateStr)
-                  // Clear time if switching dates
-                  onTimeSelect("")
+                  if (!canGoToPreviousMonth) return
+                  setDisplayMonth(
+                    new Date(
+                      visibleMonth.getFullYear(),
+                      visibleMonth.getMonth() - 1,
+                      1
+                    )
+                  )
                 }}
-                aria-pressed={isSelected}
-                className={cn(
-                  "flex flex-col items-center gap-0.5 rounded-lg border p-3 text-sm transition-all",
-                  "hover:border-primary/50 hover:bg-primary/5",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  isSelected &&
-                    "border-primary bg-primary/10 text-primary ring-1 ring-primary",
-                  isDisabled &&
-                    "cursor-not-allowed border-muted bg-muted/50 text-muted-foreground opacity-50 hover:border-muted hover:bg-muted/50"
-                )}
+                disabled={!canGoToPreviousMonth}
+                aria-label="Go to previous month"
+                className="inline-flex size-11 shrink-0 translate-y-3 items-center justify-center rounded-full border border-border/60 bg-white text-foreground shadow-sm transition-colors hover:bg-primary/10 hover:text-primary disabled:pointer-events-none disabled:opacity-40 sm:translate-y-4"
               >
-                <CalendarDays
-                  className={cn(
-                    "size-4",
-                    isSelected ? "text-primary" : "text-muted-foreground"
-                  )}
-                  aria-hidden="true"
-                />
-                <span className="font-medium">
-                  {day.dateStr.split("-")[2]}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {day.dayName}
-                </span>
+                <ChevronLeft className="size-5" aria-hidden="true" />
               </button>
-            )
-          })}
+
+              <div className="min-w-0 flex-1 text-center">
+                <p className="text-base font-semibold text-foreground sm:text-lg">
+                  {formatMonthLabel(visibleMonth)}
+                </p>
+                <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground/75">
+                  Swipe through upcoming availability
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (!canGoToNextMonth) return
+                  setDisplayMonth(
+                    new Date(
+                      visibleMonth.getFullYear(),
+                      visibleMonth.getMonth() + 1,
+                      1
+                    )
+                  )
+                }}
+                disabled={!canGoToNextMonth}
+                aria-label="Go to next month"
+                className="inline-flex size-11 shrink-0 translate-y-3 items-center justify-center rounded-full border border-border/60 bg-white text-foreground shadow-sm transition-colors hover:bg-primary/10 hover:text-primary disabled:pointer-events-none disabled:opacity-40 sm:translate-y-4"
+              >
+                <ChevronRight className="size-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <Calendar
+              mode="single"
+              month={displayMonth}
+              onMonthChange={setDisplayMonth}
+              selected={selectedCalendarDate}
+              onSelect={(date) => {
+                if (!date) return
+                onDateSelect(formatDateKey(date))
+                onTimeSelect("")
+              }}
+              disabled={[
+                { before: today },
+                (date) => date.getDay() === 0,
+              ]}
+              startMonth={today}
+              endMonth={endMonth}
+              numberOfMonths={1}
+              showOutsideDays={false}
+              fixedWeeks
+              className="mx-auto w-fit bg-transparent p-0"
+              classNames={{
+                root: "w-fit",
+                months: "flex w-fit flex-col",
+                month: "w-fit gap-3",
+                nav: "hidden",
+                month_caption: "sr-only",
+                caption_label: "sr-only",
+                table: "w-full table-fixed border-collapse",
+                week: "grid w-full grid-cols-7 gap-1",
+                weekdays: "mb-2 grid grid-cols-7 gap-1",
+                weekday:
+                  "text-center text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground/75",
+                day: "min-w-0 p-0 text-center",
+              }}
+            />
+          </div>
+
+          {selectedCalendarDate ? (
+            <div className="mx-auto flex w-full max-w-[32rem] flex-wrap items-center gap-4 rounded-2xl border border-border/70 bg-[linear-gradient(135deg,rgba(36,138,126,0.08),rgba(36,138,126,0.03))] px-5 py-4 ring-1 ring-foreground/5">
+              <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-primary/75 sm:shrink-0">
+                <CalendarDays className="size-4" aria-hidden="true" />
+                Selected
+              </div>
+              <p className="text-base font-semibold text-foreground">
+                {formatSelectedDate(selectedCalendarDate)}
+              </p>
+              <div className="ml-auto flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1.5">
+                  <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+                  Weekdays: morning &amp; afternoon
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="size-1.5 rounded-full bg-accent-warm" aria-hidden="true" />
+                  Saturdays: morning only
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="size-1.5 rounded-full bg-secondary/55" aria-hidden="true" />
+                  Sundays: unavailable
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div className="mx-auto flex w-full max-w-[32rem] items-center gap-3 rounded-2xl border border-dashed border-border/80 bg-card/60 px-4 py-3 text-sm text-muted-foreground">
+              <CalendarDays className="size-4 shrink-0 text-primary/60" aria-hidden="true" />
+              Use the arrows to navigate months, then tap any available date to
+              see appointment times.
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Time Selection */}
       {selectedDate && !isSunday && (
         <div className="space-y-4">
           <div>
@@ -148,12 +284,11 @@ export function TimeSlotStep({
             </h2>
             <p className="text-sm text-muted-foreground">
               {isSaturday
-                ? "Saturday hours: 10:00 AM - 2:00 PM. Morning slots only."
+                ? "Saturday booking availability is shorter than weekdays."
                 : "Available in 30-minute increments."}
             </p>
           </div>
 
-          {/* Morning slots */}
           {timeSlots.morning.length > 0 && (
             <div className="space-y-2">
               <h3 className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
@@ -186,7 +321,6 @@ export function TimeSlotStep({
             </div>
           )}
 
-          {/* Afternoon slots */}
           {timeSlots.afternoon.length > 0 && (
             <div className="space-y-2">
               <h3 className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">

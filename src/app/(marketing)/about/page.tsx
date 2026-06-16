@@ -1,14 +1,16 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { Heart, Users, Lightbulb, ShieldCheck } from "lucide-react"
 
 import { PageHero } from "@/components/shared/page-hero"
 import { SectionHeading } from "@/components/shared/section-heading"
+import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Learn about Valley View Medical Centre, a trusted walk-in clinic and family practice serving Durham Region with locations in Whitby, Oshawa, and Courtice. Committed to accessible, quality healthcare.",
+    "Learn about Valleyview Medical Centre, a trusted walk-in clinic and family practice serving Peterborough through Lansdowne Mall and Peterborough Pharmacy locations.",
 }
 
 const VALUES = [
@@ -22,42 +24,19 @@ const VALUES = [
     icon: Users,
     title: "Accessibility",
     description:
-      "With three locations, walk-in availability, and virtual care, we make it easy for Durham Region families to access healthcare when they need it.",
+      "With two Peterborough locations, walk-in availability, and direct clinic contacts, we make it easier for local families to access healthcare.",
   },
   {
     icon: ShieldCheck,
     title: "Community Focus",
     description:
-      "We are deeply rooted in Whitby, Oshawa, and Courtice. Our physicians live and work in Durham Region, understanding the needs of our community.",
+      "We are focused on Peterborough patients and the practical care needs of families in the surrounding community.",
   },
   {
     icon: Lightbulb,
     title: "Innovation",
     description:
-      "From virtual care consultations to online booking and digital health records, we embrace technology that improves the patient experience.",
-  },
-]
-
-const TEAM_MEMBERS = [
-  {
-    name: "Dr. A. Patel",
-    role: "Family Physician",
-    location: "Whitby",
-  },
-  {
-    name: "Dr. S. Nguyen",
-    role: "Family Physician",
-    location: "Oshawa",
-  },
-  {
-    name: "Dr. M. Thompson",
-    role: "Family Physician",
-    location: "Courtice",
-  },
-  {
-    name: "Dr. R. Okafor",
-    role: "Walk-In Physician",
-    location: "All Locations",
+      "From online booking to digital health records, we embrace technology that improves the patient experience.",
   },
 ]
 
@@ -66,14 +45,16 @@ export default function AboutPage() {
     <>
       <PageHero
         title="About Valley View Medical Centre"
-        description="Providing accessible, patient-centred healthcare to families across Durham Region since our founding. Walk-in and family practice care you can count on."
+        description="Providing accessible, patient-centred healthcare to families across Peterborough. Walk-in and family practice care you can count on."
+        imageSrc="/images/sections/about-community-illustration.png"
+        imagePriority
       />
 
       {/* Mission */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <SectionHeading
           title="Our Mission"
-          subtitle="Committed to accessible healthcare in Durham Region"
+          subtitle="Committed to accessible healthcare in Peterborough"
           align="left"
         />
         <div className="max-w-3xl space-y-4 text-base leading-relaxed text-muted-foreground">
@@ -84,10 +65,10 @@ export default function AboutPage() {
             — no long waits, no barriers, and no compromise on care.
           </p>
           <p>
-            With three clinics in Whitby, Oshawa, and Courtice, we serve
-            thousands of patients across Durham Region each year. Whether you
-            need a same-day walk-in visit, ongoing family care, or a virtual
-            consultation from home, our team is here for you.
+            With clinics at Lansdowne Mall and Peterborough Pharmacy, we serve
+            patients across Peterborough. Whether you
+            need a same-day walk-in visit or ongoing family care, our team is
+            here for you.
           </p>
           <p>
             All medically necessary services are covered by OHIP. We are
@@ -131,39 +112,20 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Team */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <SectionHeading
-          title="Our Physicians"
-          subtitle="Experienced, caring doctors dedicated to your health"
-        />
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {TEAM_MEMBERS.map((member) => (
-            <Card key={member.name} className="h-full text-center">
-              <CardHeader>
-                <div
-                  className="mx-auto mb-3 flex size-20 items-center justify-center rounded-full bg-muted text-muted-foreground"
-                  aria-hidden="true"
-                >
-                  <span className="text-2xl font-semibold">
-                    {member.name
-                      .split(" ")
-                      .map((n) => n[0])
-                      .join("")}
-                  </span>
-                </div>
-                <CardTitle className="text-base font-semibold">
-                  {member.name}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground">{member.role}</p>
-                <p className="mt-1 text-xs text-muted-foreground/70">
-                  {member.location}
-                </p>
-              </CardContent>
-            </Card>
-          ))}
+        <div className="max-w-3xl">
+          <SectionHeading
+            title="Our Team"
+            subtitle="Confirmed physicians, administrators, and clinic leadership across both Peterborough locations"
+            align="left"
+          />
+          <p className="text-base leading-relaxed text-muted-foreground">
+            Our team page includes location-specific staff lists and available
+            bios for Valleyview Medical Centre clinicians and pharmacy partners.
+          </p>
+          <Button asChild className="mt-6">
+            <Link href="/team">Meet the team</Link>
+          </Button>
         </div>
       </section>
     </>

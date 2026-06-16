@@ -8,7 +8,7 @@ export async function POST(req: Request) {
   const modelMessages = await convertToModelMessages(messages)
 
   const result = streamText({
-    model: AI_MODEL as Parameters<typeof streamText>[0]["model"],
+    model: AI_MODEL,
     system: SYSTEM_PROMPT,
     messages: modelMessages,
     maxOutputTokens: 500,

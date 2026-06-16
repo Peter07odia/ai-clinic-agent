@@ -11,6 +11,8 @@ interface LocationStepProps {
 }
 
 export function LocationStep({ selectedLocation, onSelect }: LocationStepProps) {
+  const bookableLocations = LOCATIONS.filter((location) => !location.isComingSoon)
+
   return (
     <div className="space-y-4">
       <div>
@@ -23,7 +25,7 @@ export function LocationStep({ selectedLocation, onSelect }: LocationStepProps) 
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {LOCATIONS.map((location) => {
+        {bookableLocations.map((location) => {
           const isSelected = selectedLocation === location.id
 
           return (

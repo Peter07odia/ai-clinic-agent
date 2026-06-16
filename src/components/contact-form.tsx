@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { LOCATIONS } from "@/lib/constants"
+import { usePreferredLocation } from "@/components/providers/preferred-location-provider"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -17,6 +18,14 @@ import {
 
 export function ContactForm() {
   const [pending, setPending] = React.useState(false)
+  const { preferredLocation } = usePreferredLocation()
+  const [selectedLocation, setSelectedLocation] = React.useState("")
+
+  React.useEffect(() => {
+    if (!selectedLocation && preferredLocation) {
+      setSelectedLocation(preferredLocation.slug)
+    }
+  }, [selectedLocation, preferredLocation])
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -28,6 +37,7 @@ export function ContactForm() {
     setPending(false)
     const form = event.currentTarget
     form.reset()
+    setSelectedLocation(preferredLocation?.slug ?? "")
   }
 
   return (
@@ -75,14 +85,23 @@ export function ContactForm() {
 
         <div className="space-y-2">
           <Label htmlFor="contact-location">Preferred Location</Label>
-          <Select name="location">
+          <Select
+            name="location"
+            value={selectedLocation}
+            onValueChange={setSelectedLocation}
+          >
             <SelectTrigger id="contact-location" className="w-full">
               <SelectValue placeholder="Select a location" />
             </SelectTrigger>
             <SelectContent>
               {LOCATIONS.map((location) => (
-                <SelectItem key={location.id} value={location.slug}>
-                  {location.shortName} &mdash; {location.address}
+                <SelectItem
+                  key={location.id}
+                  value={location.slug}
+                  disabled={location.isComingSoon}
+                >
+                  {location.shortName} &mdash;{" "}
+                  {location.isComingSoon ? "Coming soon" : location.address}
                 </SelectItem>
               ))}
             </SelectContent>

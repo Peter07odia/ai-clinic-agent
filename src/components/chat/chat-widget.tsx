@@ -2,11 +2,10 @@
 
 import { useState, useRef, useEffect, useCallback } from "react"
 import { useChat } from "@ai-sdk/react"
-import { MessageCircle, X, Send, Bot, AlertTriangle } from "lucide-react"
+import { MessageCircle, X, Send, Bot, AlertTriangle, House } from "lucide-react"
 import { AnimatePresence, motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { cn } from "@/lib/utils"
 import {
   Sheet,
@@ -21,6 +20,86 @@ const SUGGESTED_QUESTIONS = [
   "Do you accept walk-ins?",
   "Where is your nearest location?",
 ]
+
+function renderInlineFormatting(text: string) {
+  const segments = text.split(/(\*\*.*?\*\*)/g)
+
+  return segments.map((segment, index) => {
+    const match = /^\*\*(.*?)\*\*$/.exec(segment)
+
+    if (match) {
+      return <strong key={`${segment}-${index}`}>{match[1]}</strong>
+    }
+
+    return <span key={`${segment}-${index}`}>{segment}</span>
+  })
+}
+
+function renderFormattedText(text: string) {
+  const blocks = text.split(/\n\s*\n/).filter(Boolean)
+
+  return blocks.map((block, blockIndex) => {
+    const lines = block.split("\n").map((line) => line.trim()).filter(Boolean)
+    const bulletLines = lines.filter((line) => /^\*\s+/.test(line))
+
+    if (lines.length > 0 && bulletLines.length === lines.length) {
+      return (
+        <ul
+          key={`block-${blockIndex}`}
+          className="space-y-1.5 pl-4"
+        >
+          {lines.map((line, lineIndex) => (
+            <li key={`line-${blockIndex}-${lineIndex}`} className="list-disc">
+              {renderInlineFormatting(line.replace(/^\*\s+/, ""))}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    return (
+      <div key={`block-${blockIndex}`} className="space-y-1.5">
+        {lines.map((line, lineIndex) => {
+          const content = line.replace(/^\*\s+/, "")
+          const isHeading = /^\*\*.*\*\*$/.test(content)
+
+          return (
+            <p
+              key={`line-${blockIndex}-${lineIndex}`}
+              className={cn(
+                "whitespace-pre-wrap",
+                isHeading && "font-semibold"
+              )}
+            >
+              {renderInlineFormatting(content)}
+            </p>
+          )
+        })}
+      </div>
+    )
+  })
+}
+
+function useIsDesktop() {
+  const [isDesktop, setIsDesktop] = useState(false)
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(min-width: 768px)")
+
+    const updateViewport = () => {
+      setIsDesktop(mediaQuery.matches)
+    }
+
+    updateViewport()
+    mediaQuery.addEventListener("change", updateViewport)
+
+    return () => {
+      mediaQuery.removeEventListener("change", updateViewport)
+    }
+  }, [])
+
+  return isDesktop
+}
 
 function ChatMessages({
   messages,
@@ -57,8 +136,11 @@ function ChatMessages({
   }
 
   return (
-    <ScrollArea className="flex-1">
-      <div ref={scrollRef} className="flex flex-col gap-3 px-4 py-4">
+    <div
+      ref={scrollRef}
+      className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 touch-pan-y"
+    >
+      <div className="flex flex-col gap-3">
         {messages.map((message) => (
           <div
             key={message.id}
@@ -78,9 +160,9 @@ function ChatMessages({
               {message.parts.map((part, i) => {
                 if (part.type === "text") {
                   return (
-                    <p key={i} className="whitespace-pre-wrap">
-                      {part.text}
-                    </p>
+                    <div key={i} className="space-y-3">
+                      {renderFormattedText(part.text)}
+                    </div>
                   )
                 }
                 return null
@@ -101,7 +183,7 @@ function ChatMessages({
             </div>
           )}
       </div>
-    </ScrollArea>
+    </div>
   )
 }
 
@@ -179,7 +261,8 @@ function ChatInput({
 }
 
 function ChatPanelContent({ onClose }: { onClose: () => void }) {
-  const { messages, status, sendMessage, error } = useChat()
+  const { messages, status, sendMessage, error, setMessages, clearError } =
+    useChat()
   const showSuggestions = messages.length === 0
 
   const handleSend = useCallback(
@@ -189,8 +272,13 @@ function ChatPanelContent({ onClose }: { onClose: () => void }) {
     [sendMessage]
   )
 
+  const handleReset = useCallback(() => {
+    setMessages([])
+    clearError()
+  }, [setMessages, clearError])
+
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full min-h-0 flex-col">
       {/* Header */}
       <div className="flex items-center justify-between border-b bg-primary px-4 py-3">
         <div className="flex items-center gap-2">
@@ -199,15 +287,28 @@ function ChatPanelContent({ onClose }: { onClose: () => void }) {
             Chat with Us
           </h2>
         </div>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={onClose}
-          className="text-primary-foreground hover:bg-primary-foreground/20"
-          aria-label="Close chat"
-        >
-          <X className="size-4" />
-        </Button>
+        <div className="flex items-center gap-1.5">
+          {messages.length > 0 ? (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={handleReset}
+              className="text-primary-foreground hover:bg-primary-foreground/20"
+              aria-label="Return to chat home"
+            >
+              <House className="size-4" />
+            </Button>
+          ) : null}
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={onClose}
+            className="text-primary-foreground hover:bg-primary-foreground/20"
+            aria-label="Close chat"
+          >
+            <X className="size-4" />
+          </Button>
+        </div>
       </div>
 
       {/* Messages */}
@@ -284,6 +385,7 @@ function MobileChatPanel({
 
 export function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false)
+  const isDesktop = useIsDesktop()
 
   return (
     <>
@@ -311,17 +413,15 @@ export function ChatWidget() {
 
       {/* Desktop panel */}
       <AnimatePresence>
-        {isOpen && (
-          <div className="hidden md:block">
-            <DesktopChatPanel onClose={() => setIsOpen(false)} />
-          </div>
+        {isOpen && isDesktop && (
+          <DesktopChatPanel onClose={() => setIsOpen(false)} />
         )}
       </AnimatePresence>
 
       {/* Mobile panel */}
-      <div className="md:hidden">
+      {!isDesktop && (
         <MobileChatPanel open={isOpen} onClose={() => setIsOpen(false)} />
-      </div>
+      )}
     </>
   )
 }

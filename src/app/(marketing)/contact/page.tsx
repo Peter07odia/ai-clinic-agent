@@ -1,15 +1,17 @@
 import type { Metadata } from "next"
-import { MapPin, Phone } from "lucide-react"
+import { FileText, Mail, MapPin, Phone, Pill } from "lucide-react"
+import Link from "next/link"
 
-import { LOCATIONS } from "@/lib/constants"
+import { formatLocationAddress, LOCATIONS } from "@/lib/constants"
 import { PageHero } from "@/components/shared/page-hero"
 import { ContactForm } from "@/components/contact-form"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
 
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Contact Valley View Medical Centre. Reach our clinics in Whitby, Oshawa, and Courtice by phone or send us a message online. We are here to help with your healthcare needs.",
+    "Contact Valleyview Medical Centre in Peterborough. Reach the Lansdowne Mall or Peterborough Pharmacy clinic by phone or email.",
 }
 
 export default function ContactPage() {
@@ -17,7 +19,7 @@ export default function ContactPage() {
     <>
       <PageHero
         title="Contact Us"
-        description="Have a question or need to reach one of our clinics? Send us a message or call any of our three Durham Region locations directly."
+        description="Have a question or need to reach one of our Peterborough clinics? Send us a message or contact Lansdowne Mall or Peterborough Pharmacy directly."
       />
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -50,23 +52,75 @@ export default function ContactPage() {
                         aria-hidden="true"
                       />
                       <address className="not-italic">
-                        {location.address}
-                        <br />
-                        {location.city}, {location.province}{" "}
-                        {location.postalCode}
+                        {formatLocationAddress(location)}
                       </address>
                     </div>
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Phone
-                        className="size-4 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <a
-                        href={`tel:${location.phone.replace(/-/g, "")}`}
-                        className="transition-colors hover:text-primary"
-                      >
-                        {location.phone}
-                      </a>
+                      <Phone className="size-4 shrink-0" aria-hidden="true" />
+                      {location.phone ? (
+                        <a
+                          href={`tel:${location.phone.replace(/-/g, "")}`}
+                          className="transition-colors hover:text-primary"
+                        >
+                          {location.phone}
+                        </a>
+                      ) : (
+                        <span>Coming soon</span>
+                      )}
+                    </div>
+                    {location.email ? (
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Mail className="size-4 shrink-0" aria-hidden="true" />
+                        <a
+                          href={`mailto:${location.email}`}
+                          className="transition-colors hover:text-primary"
+                        >
+                          {location.email}
+                        </a>
+                      </div>
+                    ) : null}
+                    {location.fax ? (
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <FileText className="size-4 shrink-0" aria-hidden="true" />
+                        <span>Fax: {location.fax}</span>
+                      </div>
+                    ) : null}
+                    {location.pharmacyName ? (
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Pill className="size-4 shrink-0" aria-hidden="true" />
+                        <Link
+                          href={`/locations/${location.slug}#pharmacy`}
+                          className="transition-colors hover:text-primary"
+                        >
+                          {location.pharmacyName}
+                        </Link>
+                      </div>
+                    ) : null}
+                    <div className="flex flex-wrap gap-2 pt-2">
+                      <Button asChild size="sm">
+                        <Link href={`/locations/${location.slug}`}>View Location</Link>
+                      </Button>
+                      {location.bookingUrl ? (
+                        <Button asChild size="sm" variant="outline">
+                          <a
+                            href={location.bookingUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Book Here
+                          </a>
+                        </Button>
+                      ) : location.phone ? (
+                        <Button asChild size="sm" variant="outline">
+                          <a href={`tel:${location.phone.replace(/-/g, "")}`}>
+                            Call Clinic
+                          </a>
+                        </Button>
+                      ) : (
+                        <Button size="sm" variant="outline" disabled>
+                          Booking Opens Soon
+                        </Button>
+                      )}
                     </div>
                   </CardContent>
                 </Card>

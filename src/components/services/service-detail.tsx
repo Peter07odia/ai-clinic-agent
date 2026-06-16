@@ -63,7 +63,7 @@ export function ServiceDetail({ service }: ServiceDetailProps) {
       </div>
 
       <Button asChild size="lg" className="mb-12">
-        <Link href={`/book?service=${service.slug}`}>
+        <Link href="/book">
           Book This Service
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>

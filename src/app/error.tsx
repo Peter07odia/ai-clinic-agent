@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { AlertTriangle } from "lucide-react"
@@ -33,7 +34,7 @@ export default function Error({
               Try again
             </Button>
             <Button asChild>
-              <a href="/">Go home</a>
+              <Link href="/">Go home</Link>
             </Button>
           </div>
         </CardContent>

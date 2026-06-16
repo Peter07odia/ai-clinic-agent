@@ -30,8 +30,13 @@ const BADGE_CONFIG: Record<(typeof TRUST_BADGES)[number], BadgeConfig> = {
     color: "text-accent-warm",
     dotColor: "bg-accent-warm",
   },
-  "3 Locations": {
+  "2 Peterborough Clinics": {
     icon: MapPin,
+    color: "text-primary",
+    dotColor: "bg-primary",
+  },
+  "Family Practice": {
+    icon: Users,
     color: "text-primary",
     dotColor: "bg-primary",
   },

@@ -12,7 +12,7 @@ import {
 export const metadata: Metadata = {
   title: "FAQ",
   description:
-    "Frequently asked questions about Valley View Medical Centre. Learn about walk-in clinic visits, OHIP coverage, virtual care, wait times, prescriptions, and more.",
+    "Frequently asked questions about Valley View Medical Centre. Learn about walk-in clinic visits, OHIP coverage, wait times, prescriptions, and more.",
 }
 
 export default function FAQPage() {
@@ -20,7 +20,7 @@ export default function FAQPage() {
     <>
       <PageHero
         title="Frequently Asked Questions"
-        description="Find answers to common questions about our walk-in clinics, family practice, virtual care, and the services we offer across Durham Region."
+        description="Find answers to common questions about our Peterborough walk-in clinics, family practice, and services."
       />
 
       <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">

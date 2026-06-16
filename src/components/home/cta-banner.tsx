@@ -1,77 +1,127 @@
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { Calendar, Users, Clock } from "lucide-react"
+import Image from "next/image"
+
+const WHY_CHOOSE_SECTIONS = [
+  {
+    title: "Comprehensive & Personalized Healthcare",
+    body: "Every patient is unique, and so is their healthcare journey. We take the time to listen, assess, and tailor our services to meet your specific medical needs. Whether you're here for preventive care, chronic disease management, urgent medical concerns, or specialist referrals, our team is committed to delivering personalized treatment plans designed to support your long-term wellness.",
+    bullets: [
+      "Routine check-ups & preventive care for early detection and proactive care.",
+      "Chronic disease management support for diabetes, hypertension, and other long-term conditions.",
+      "Specialist referrals for advanced care when you need the next step.",
+      "Emergency & walk-in services for immediate concerns.",
+    ],
+  },
+  {
+    title: "Advanced Technology for Accurate & Efficient Care",
+    body: "We invest in modern medical technology to support precise diagnostics, faster treatment, and better patient outcomes. Our clinic environment is built to keep care organized, efficient, and easy to navigate from visit to follow-up.",
+    bullets: [
+      "State-of-the-art diagnostic equipment for accurate assessments.",
+      "Electronic medical records for streamlined patient history tracking.",
+      "Modern examination rooms and efficient clinic workflows.",
+    ],
+  },
+  {
+    title: "A Patient-Centered Approach",
+    body: "We understand that healthcare can sometimes feel overwhelming. That's why we prioritize clear communication, compassionate support, and a stress-free experience from the moment you walk in. Our multilingual staff is here to ensure that every patient feels heard, valued, and cared for.",
+    bullets: [
+      "Multilingual team support for diverse communities.",
+      "Friendly and welcoming staff dedicated to making your experience smooth.",
+      "A comfortable and modern clinic environment designed with patients in mind.",
+    ],
+  },
+  {
+    title: "Pharmacy Convenience",
+    body: "Healthcare should be simple and accessible. Our partner pharmacies make it easier to move from assessment to medication support without unnecessary extra trips or delays.",
+    bullets: [
+      "Convenient access to prescribed medications near your clinic visit.",
+      "Professional guidance from trusted pharmacy teams.",
+      "Quick refill support for ongoing medication needs.",
+    ],
+  },
+  {
+    title: "Commitment to Your Family's Health",
+    body: "From newborns to seniors, we offer comprehensive family medicine services to help every member of your household receive the care they need. Our physicians, nurses, and healthcare professionals are here to provide dependable care across every stage of life.",
+    bullets: [
+      "Pediatric care to help keep little ones healthy.",
+      "Women's health services, including routine exams and prenatal support.",
+      "Care for older adults with dignity and independence.",
+    ],
+  },
+  {
+    title: "Convenient & Accessible Location",
+    body: "We believe quality healthcare should be accessible to everyone. Our Peterborough clinics make it easier for patients to receive the care they need without long wait times or unnecessary travel.",
+    bullets: [
+      "Ample parking and wheelchair accessibility.",
+      "Flexible appointment scheduling and walk-in availability.",
+      "Convenient access through Lansdowne Mall and Peterborough Pharmacy.",
+    ],
+  },
+  {
+    title: "A Team That Truly Cares",
+    body: "At Valleyview Medical Centre, our team is more than just healthcare providers. We are your partners in health. We are passionate about helping you live your healthiest life, and we work tirelessly to ensure that your healthcare experience is positive, seamless, and empowering.",
+    bullets: [],
+  },
+]
 
 export function CtaBanner() {
   return (
-    <section
-      className="relative overflow-hidden bg-gradient-to-r from-primary via-primary to-secondary py-16 text-primary-foreground md:py-20"
-      aria-labelledby="cta-heading"
-    >
-      {/* Diagonal line pattern overlay */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.04]"
-        aria-hidden="true"
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(45deg, transparent, transparent 10px, currentColor 10px, currentColor 11px)",
-        }}
-      />
+    <section className="bg-slate-300/90 py-14 md:py-16">
+      <div className="container mx-auto px-4">
+        <div className="mx-auto max-w-7xl rounded-[2rem] bg-white p-5 shadow-[0_24px_80px_rgba(15,23,42,0.10)] md:p-8">
+          <div className="relative h-[190px] overflow-hidden rounded-[1.75rem] bg-slate-100 sm:h-[240px] md:h-[290px] lg:h-[330px]">
+            <Image
+              src="/images/sections/home-support-banner.png"
+              alt="A young child receiving a gentle checkup at Valleyview Medical Centre."
+              width={2752}
+              height={1536}
+              className="h-full w-full object-cover object-[center_30%]"
+              loading="eager"
+              sizes="(min-width: 1280px) 1120px, (min-width: 768px) calc(100vw - 96px), calc(100vw - 40px)"
+            />
+          </div>
 
-      {/* Decorative floating shapes */}
-      <div
-        className="pointer-events-none absolute -left-10 top-1/4 size-40 rounded-full bg-white/5"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute -right-6 bottom-1/4 size-56 rounded-full bg-white/5"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute left-1/4 top-0 size-24 rounded-full bg-white/[0.03]"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute bottom-0 right-1/3 size-32 rounded-full bg-white/[0.03]"
-        aria-hidden="true"
-      />
+          <div className="mt-6">
+            <div className="inline-flex rounded-full bg-sky-100 px-4 py-1.5 text-sm font-medium text-blue-600 md:text-base">
+              Your health connected with care!
+            </div>
 
-      <div className="container relative mx-auto flex flex-col items-center gap-8 px-4 text-center">
-        <div className="flex flex-col items-center gap-4">
-          <h2
-            id="cta-heading"
-            className="text-3xl font-bold tracking-tight md:text-4xl lg:text-5xl"
-          >
-            Skip the Wait &mdash; Book Online
-          </h2>
-          <p className="max-w-md text-lg text-primary-foreground/80">
-            Book your appointment in under 2 minutes. Walk-ins are always
-            welcome at all three locations.
-          </p>
-        </div>
+            <h2 className="mt-5 text-balance text-[1.9rem] font-semibold tracking-tight text-secondary md:text-[2.75rem]">
+              Why Choose Valleyview Medical?
+            </h2>
 
-        <div className="flex flex-col items-center gap-6">
-          <Button
-            asChild
-            size="lg"
-            className="gap-2 bg-accent-warm px-7 py-3 text-base font-semibold text-secondary shadow-lg transition-all duration-200 hover:bg-accent-warm/90 hover:shadow-accent-warm/25 hover:shadow-xl"
-          >
-            <Link href="/book">
-              <Calendar className="size-4" aria-hidden="true" data-icon="inline-start" />
-              Book Now
-            </Link>
-          </Button>
+            <p className="mt-5 max-w-6xl text-[0.95rem] leading-7 text-secondary/85 md:text-base md:leading-8">
+              At Valleyview Medical Centre, we go beyond just treating symptoms. We
+              focus on your long-term health and well-being. Our goal is to provide
+              high-quality, patient-centered care in a welcoming and comfortable
+              environment. With a team of dedicated medical professionals and
+              state-of-the-art technology, we ensure that every visit is met with
+              expertise, compassion, and efficiency.
+            </p>
+          </div>
 
-          {/* Stats badges */}
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium text-primary-foreground/90 backdrop-blur-sm">
-              <Users className="size-3.5" aria-hidden="true" />
-              2,500+ Patients Served Monthly
-            </span>
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium text-primary-foreground/90 backdrop-blur-sm">
-              <Clock className="size-3.5" aria-hidden="true" />
-              &lt; 15 min Average Wait
-            </span>
+          <div className="mt-10 space-y-8 md:space-y-10">
+            {WHY_CHOOSE_SECTIONS.map((section, index) => (
+              <article key={section.title}>
+                <h3 className="text-[1.55rem] font-semibold tracking-tight text-secondary md:text-[1.75rem]">
+                  {index + 1}. {section.title}
+                </h3>
+
+                <p className="mt-4 max-w-6xl text-[0.95rem] leading-7 text-secondary/85 md:text-base md:leading-8">
+                  {section.body}
+                </p>
+
+                {section.bullets.length > 0 ? (
+                  <ul className="mt-5 space-y-2 text-[0.95rem] leading-7 text-secondary/90 md:text-base md:leading-8">
+                    {section.bullets.map((bullet) => (
+                      <li key={bullet} className="flex items-start gap-3">
+                        <span className="mt-3 inline-block size-2.5 rounded-full bg-black" aria-hidden="true" />
+                        <span>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </article>
+            ))}
           </div>
         </div>
       </div>

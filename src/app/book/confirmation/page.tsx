@@ -75,7 +75,7 @@ export default async function ConfirmationPage({
                     className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary"
                     aria-hidden="true"
                   />
-                  Photo identification (driver's licence or passport)
+                  Photo identification (driver&apos;s licence or passport)
                 </li>
                 <li className="flex items-start gap-2">
                   <span

@@ -1,10 +1,23 @@
 "use client"
-
-import Link from "next/link"
-import { MapPin, Phone, Clock, Navigation } from "lucide-react"
+import {
+  MapPin,
+  Phone,
+  Clock,
+  Navigation,
+  Mail,
+  FileText,
+  Sparkles,
+} from "lucide-react"
 
 import type { ClinicLocation } from "@/lib/constants"
-import { isLocationOpen, getTodayHours, formatTime } from "@/lib/constants"
+import {
+  formatLocationAddress,
+  formatTime,
+  getGoogleMapsDirectionsUrl,
+  getTodayHours,
+  hasPublishedHours,
+  isLocationOpen,
+} from "@/lib/constants"
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -17,6 +30,9 @@ interface LocationCardProps {
 export function LocationCard({ location, waitMinutes }: LocationCardProps) {
   const open = isLocationOpen(location)
   const todayHours = getTodayHours(location)
+  const isComingSoon = location.isComingSoon
+  const hoursPublished = hasPublishedHours(location)
+  const directionsUrl = getGoogleMapsDirectionsUrl(location)
 
   return (
     <div className="group h-full overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-foreground/10 transition-shadow duration-300 hover:shadow-lg">
@@ -24,15 +40,29 @@ export function LocationCard({ location, waitMinutes }: LocationCardProps) {
       <div
         className={cn(
           "flex items-center justify-between px-5 py-2.5 text-sm font-medium text-white",
-          open ? "bg-success" : "bg-destructive"
+          isComingSoon
+            ? "bg-accent-warm"
+            : hoursPublished && open
+              ? "bg-success"
+              : "bg-primary"
         )}
       >
         <span className="flex items-center gap-2">
-          <span
-            className="size-2 rounded-full bg-white/80"
-            aria-hidden="true"
-          />
-          {open ? "Open Now" : "Currently Closed"}
+          {isComingSoon ? (
+            <Sparkles className="size-4" aria-hidden="true" />
+          ) : (
+            <span
+              className="size-2 rounded-full bg-white/80"
+              aria-hidden="true"
+            />
+          )}
+          {isComingSoon
+            ? "Coming Soon"
+            : hoursPublished
+              ? open
+                ? "Open Now"
+                : "Contact Clinic"
+              : "Contact Clinic"}
         </span>
         {typeof waitMinutes === "number" && (
           <Badge
@@ -59,25 +89,52 @@ export function LocationCard({ location, waitMinutes }: LocationCardProps) {
               aria-hidden="true"
             />
             <address className="not-italic">
-              {location.address}
-              <br />
-              {location.city}, {location.province} {location.postalCode}
+              {formatLocationAddress(location)}
             </address>
           </div>
 
           {/* Phone */}
-          <div className="flex items-center gap-3">
-            <Phone
-              className="size-4 shrink-0 text-primary"
-              aria-hidden="true"
-            />
-            <a
-              href={`tel:${location.phone.replace(/-/g, "")}`}
-              className="font-medium text-foreground transition-colors hover:text-primary"
-            >
-              {location.phone}
-            </a>
-          </div>
+          {location.phone ? (
+            <div className="flex items-center gap-3">
+              <Phone
+                className="size-4 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <a
+                href={`tel:${location.phone.replace(/-/g, "")}`}
+                className="font-medium text-foreground transition-colors hover:text-primary"
+              >
+                {location.phone}
+              </a>
+            </div>
+          ) : null}
+
+          {location.email ? (
+            <div className="flex items-center gap-3">
+              <Mail
+                className="size-4 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <a
+                href={`mailto:${location.email}`}
+                className="truncate font-medium text-foreground transition-colors hover:text-primary"
+              >
+                {location.email}
+              </a>
+            </div>
+          ) : null}
+
+          {location.fax ? (
+            <div className="flex items-center gap-3">
+              <FileText
+                className="size-4 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <span className="font-medium text-foreground">
+                Fax: {location.fax}
+              </span>
+            </div>
+          ) : null}
 
           {/* Today's hours */}
           <div className="flex items-center gap-3">
@@ -86,7 +143,11 @@ export function LocationCard({ location, waitMinutes }: LocationCardProps) {
               aria-hidden="true"
             />
             <span className="font-medium text-foreground">
-              {todayHours ? (
+              {isComingSoon ? (
+                "Hours coming soon"
+              ) : !hoursPublished ? (
+                "Call clinic for hours"
+              ) : todayHours ? (
                 todayHours.isClosed ? (
                   "Today: Closed"
                 ) : (
@@ -100,23 +161,50 @@ export function LocationCard({ location, waitMinutes }: LocationCardProps) {
               )}
             </span>
           </div>
+          {isComingSoon && location.comingSoonMessage ? (
+            <p className="rounded-lg bg-primary/5 px-3 py-2 text-xs leading-relaxed text-foreground">
+              {location.comingSoonMessage}
+            </p>
+          ) : null}
         </div>
 
         {/* Action buttons */}
-        <div className="mt-auto flex gap-3 pt-2">
-          <Button variant="outline" size="lg" className="flex-1" asChild>
-            <a
-              href={location.googleMapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Navigation className="size-4" aria-hidden="true" />
-              Get Directions
-            </a>
-          </Button>
-          <Button size="lg" className="flex-1" asChild>
-            <Link href={`/book?location=${location.slug}`}>Book Here</Link>
-          </Button>
+        <div className="mt-auto flex flex-col gap-3 pt-2">
+          {isComingSoon ? (
+              <Button size="lg" className="w-full" disabled>
+                Booking Opens Soon
+              </Button>
+          ) : (
+            <div className="flex gap-3">
+              <Button variant="outline" size="lg" className="flex-1" asChild>
+                <a
+                  href={directionsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Navigation className="size-4" aria-hidden="true" />
+                  Get Directions
+                </a>
+              </Button>
+              {location.bookingUrl ? (
+                <Button size="lg" className="flex-1" asChild>
+                  <a
+                    href={location.bookingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Book Here
+                  </a>
+                </Button>
+              ) : (
+                <Button size="lg" className="flex-1" asChild>
+                  <a href={`tel:${location.phone?.replace(/-/g, "") ?? ""}`}>
+                    Call Clinic
+                  </a>
+                </Button>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

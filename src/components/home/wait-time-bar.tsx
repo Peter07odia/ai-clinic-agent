@@ -1,163 +1,87 @@
-"use client"
+import Image from "next/image"
 
-import Link from "next/link"
-import { Clock, MapPin } from "lucide-react"
-
-import { LOCATIONS, isLocationOpen } from "@/lib/constants"
-import { cn } from "@/lib/utils"
-import { WaitTimeBadge } from "@/components/shared/wait-time-badge"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
-
-const MOCK_WAIT_TIMES: Record<string, number> = {
-  whitby: 10,
-  oshawa: 22,
-  courtice: 35,
-}
-
-function getWaitColor(minutes: number, isOpen: boolean) {
-  if (!isOpen) return { text: "text-muted-foreground", bar: "bg-muted", width: "0%" }
-  if (minutes < 15)
-    return {
-      text: "text-success",
-      bar: "bg-success",
-      width: `${Math.min((minutes / 60) * 100, 100)}%`,
-    }
-  if (minutes <= 30)
-    return {
-      text: "text-warning",
-      bar: "bg-warning",
-      width: `${Math.min((minutes / 60) * 100, 100)}%`,
-    }
-  return {
-    text: "text-destructive",
-    bar: "bg-destructive",
-    width: `${Math.min((minutes / 60) * 100, 100)}%`,
-  }
-}
+const CARE_HIGHLIGHTS = [
+  {
+    title: "Experienced Physicians",
+    description: "Compassionate walk-in and family care from a team focused on clear, confident treatment.",
+    imageSrc: "/images/home-highlights/experienced-physicians.png",
+  },
+  {
+    title: "OHIP Accepted",
+    description: "Medically necessary visits are covered, making quality care easier to access when you need it.",
+    imageSrc: "/images/home-highlights/ohip-accepted.png",
+  },
+  {
+    title: "Same-Day Access",
+    description: "Get seen quickly for everyday illnesses, follow-ups, and urgent concerns without extra friction.",
+    imageSrc: "/images/home-highlights/same-day-access.png",
+  },
+  {
+    title: "2 Peterborough Clinics",
+    description: "Lansdowne Mall and Peterborough Pharmacy give patients two local access points for care.",
+    imageSrc: "/images/home-highlights/durham-locations.png",
+  },
+]
 
 export function WaitTimeBar() {
   return (
     <section
-      className="bg-gradient-to-b from-muted to-background py-10 md:py-14"
-      aria-labelledby="wait-time-heading"
+      className="relative overflow-hidden py-16 md:py-24"
+      aria-labelledby="care-highlights-heading"
     >
-      <div className="container mx-auto px-4">
-        <Card className="overflow-hidden shadow-lg rounded-2xl border-0">
-          {/* Header bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-primary px-6 py-3.5">
-            <div className="flex items-center gap-2.5">
-              <Clock
-                className="size-5 text-primary-foreground"
-                aria-hidden="true"
-              />
-              <h2
-                id="wait-time-heading"
-                className="text-lg font-semibold text-primary-foreground"
-              >
-                Current Wait Times
-              </h2>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-primary-foreground/80">
-              <span className="relative flex size-2" aria-hidden="true">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary-foreground/60 opacity-75" />
-                <span className="relative inline-flex size-2 rounded-full bg-primary-foreground" />
-              </span>
-              <span>Updated just now</span>
-            </div>
-          </div>
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-white/80 via-primary/3 to-transparent"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute left-1/2 top-8 h-64 w-64 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,_rgba(36,138,126,0.08)_0%,_rgba(36,138,126,0)_72%)]"
+        aria-hidden="true"
+      />
 
-          {/* Location grid */}
-          <div
-            className="grid grid-cols-1 divide-y md:grid-cols-3 md:divide-x md:divide-y-0 divide-border"
-            role="list"
-            aria-label="Wait times by location"
-          >
-            {LOCATIONS.map((location) => {
-              const isOpen = isLocationOpen(location)
-              const waitMinutes = MOCK_WAIT_TIMES[location.slug] ?? 0
-              const colors = getWaitColor(waitMinutes, isOpen)
-
-              return (
-                <div
-                  key={location.id}
-                  className="flex flex-col items-center gap-4 px-6 py-6"
-                  role="listitem"
-                >
-                  {/* Location info */}
-                  <div className="text-center">
-                    <p className="text-base font-semibold text-secondary">
-                      {location.shortName}
-                    </p>
-                    <p className="mt-0.5 flex items-center justify-center gap-1 text-sm text-muted-foreground">
-                      <MapPin className="size-3.5" aria-hidden="true" />
-                      {location.address}
-                    </p>
-                  </div>
-
-                  {/* Wait time display */}
-                  <div className="flex flex-col items-center gap-2">
-                    {isOpen ? (
-                      <p
-                        className={cn(
-                          "font-mono text-3xl font-bold tabular-nums",
-                          colors.text
-                        )}
-                        aria-label={`${waitMinutes} minute wait time`}
-                      >
-                        {waitMinutes}
-                        <span className="ml-1 text-base font-medium">min</span>
-                      </p>
-                    ) : (
-                      <p className="text-2xl font-semibold text-muted-foreground">
-                        Closed
-                      </p>
-                    )}
-
-                    {/* Progress bar */}
-                    <div
-                      className="h-1.5 w-32 overflow-hidden rounded-full bg-muted"
-                      role="progressbar"
-                      aria-valuenow={isOpen ? waitMinutes : 0}
-                      aria-valuemin={0}
-                      aria-valuemax={60}
-                      aria-label={`Wait level indicator for ${location.shortName}`}
-                    >
-                      <div
-                        className={cn(
-                          "h-full rounded-full transition-all duration-700",
-                          colors.bar
-                        )}
-                        style={{ width: colors.width }}
-                      />
-                    </div>
-
-                    <WaitTimeBadge
-                      minutes={waitMinutes}
-                      isOpen={isOpen}
-                      size="lg"
-                    />
-                  </div>
-
-                  {/* Book button */}
-                  <Button asChild size="sm" className="mt-1 w-full max-w-[200px]">
-                    <Link href={`/book?location=${location.slug}`}>
-                      Book Here
-                    </Link>
-                  </Button>
-                </div>
-              )
-            })}
-          </div>
-
-          {/* Footer note */}
-          <Separator />
-          <p className="px-6 py-3 text-center text-xs text-muted-foreground">
-            Wait times are estimates and may vary. Walk-ins are seen on a
-            first-come, first-served basis.
+      <div className="container relative mx-auto px-4">
+        <div className="mx-auto max-w-4xl text-center">
+          <p className="text-sm font-semibold uppercase tracking-[0.22em] text-primary/70">
+            Why Patients Choose ValleyView Medical Centre
           </p>
-        </Card>
+          <h2
+            id="care-highlights-heading"
+            className="mt-5 text-balance text-4xl font-semibold leading-tight tracking-tight text-secondary sm:text-5xl md:text-6xl"
+          >
+            Quality Care, Right When You Need It
+          </h2>
+          <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-muted-foreground sm:text-xl">
+            Our clinics are designed for real-life healthcare needs: trusted physicians,
+            same-day access, and convenient care across Peterborough without unnecessary friction.
+          </p>
+        </div>
+
+        <div className="mx-auto mt-14 grid max-w-6xl grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
+          {CARE_HIGHLIGHTS.map((highlight) => {
+            return (
+              <article
+                key={highlight.title}
+                className="group flex flex-col items-center text-center"
+              >
+                <div className="transition-transform duration-300 group-hover:-translate-y-1">
+                  <Image
+                    src={highlight.imageSrc}
+                    alt=""
+                    width={176}
+                    height={176}
+                    sizes="(max-width: 640px) 144px, 176px"
+                    className="h-36 w-36 object-contain md:h-40 md:w-40"
+                  />
+                </div>
+                <h3 className="mt-5 text-2xl font-semibold tracking-tight text-secondary underline decoration-secondary/45 underline-offset-6">
+                  {highlight.title}
+                </h3>
+                <p className="mt-3 max-w-xs text-base leading-7 text-muted-foreground">
+                  {highlight.description}
+                </p>
+              </article>
+            )
+          })}
+        </div>
       </div>
     </section>
   )

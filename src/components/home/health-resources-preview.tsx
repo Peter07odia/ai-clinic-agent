@@ -1,42 +1,40 @@
+import Image from "next/image"
 import Link from "next/link"
 import { BLOG_POSTS } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 import { SectionHeading } from "@/components/shared/section-heading"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import type { AppIcon } from "@/components/icons/medical-icons"
+import {
+  HealthTipsIcon,
+  PreventionIcon,
+} from "@/components/icons/medical-icons"
 import {
   ArrowRight,
   Clock,
-  ShieldCheck,
-  Lightbulb,
-  Video,
 } from "lucide-react"
 
 const CATEGORY_STYLES: Record<
   string,
-  { gradient: string; badge: string; icon: typeof ShieldCheck }
+  { overlay: string; badge: string; icon: AppIcon }
 > = {
   Prevention: {
-    gradient: "from-primary/20 to-primary/5",
+    overlay: "from-primary/45 via-primary/10 to-transparent",
     badge: "bg-primary/15 text-primary",
-    icon: ShieldCheck,
+    icon: PreventionIcon,
   },
   "Health Tips": {
-    gradient: "from-accent-warm/20 to-accent-warm/5",
+    overlay: "from-accent-warm/45 via-accent-warm/10 to-transparent",
     badge: "bg-accent-warm/15 text-accent-warm-foreground",
-    icon: Lightbulb,
-  },
-  "Virtual Care": {
-    gradient: "from-success/20 to-success/5",
-    badge: "bg-success/15 text-success",
-    icon: Video,
+    icon: HealthTipsIcon,
   },
 }
 
 const DEFAULT_STYLE = {
-  gradient: "from-muted to-muted/50",
+  overlay: "from-secondary/35 via-secondary/10 to-transparent",
   badge: "bg-muted text-muted-foreground",
-  icon: Lightbulb,
+  icon: HealthTipsIcon,
 }
 
 export function HealthResourcesPreview() {
@@ -60,18 +58,27 @@ export function HealthResourcesPreview() {
                 className="group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 <article className="flex h-full flex-col overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
-                  {/* Gradient image placeholder */}
-                  <div
-                    className={cn(
-                      "relative flex h-48 items-center justify-center bg-gradient-to-br",
-                      style.gradient
-                    )}
-                  >
-                    <IconComponent
-                      className="size-16 text-foreground/[0.08]"
-                      aria-hidden="true"
-                      strokeWidth={1.5}
+                  <div className="relative h-48 overflow-hidden bg-muted">
+                    <Image
+                      src={post.coverImage}
+                      alt=""
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
+                    <div
+                      className={cn(
+                        "absolute inset-0 bg-gradient-to-tr",
+                        style.overlay
+                      )}
+                      aria-hidden="true"
+                    />
+                    <div className="absolute right-4 top-4 rounded-full bg-white/80 p-3 shadow-sm backdrop-blur-sm">
+                      <IconComponent
+                        className="size-5 text-secondary/55"
+                        aria-hidden="true"
+                      />
+                    </div>
                   </div>
 
                   {/* Content */}
