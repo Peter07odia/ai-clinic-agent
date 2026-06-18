@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import { Toaster } from "@/components/ui/sonner"
 import { ChatWidget } from "@/components/chat/chat-widget"
 import { PreferredLocationProvider } from "@/components/providers/preferred-location-provider"
+import { AuthHashHandler } from "@/components/providers/auth-hash-handler"
 import "./globals.css"
 
 export const metadata: Metadata = {
@@ -56,6 +57,7 @@ export default function RootLayout({
         >
           <PreferredLocationProvider>
             <TooltipProvider>
+              <AuthHashHandler />
               {children}
               <ChatWidget />
               <Toaster />
