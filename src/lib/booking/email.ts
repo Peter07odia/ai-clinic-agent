@@ -4,7 +4,6 @@ import { Resend } from "resend"
 const CLINIC_TIME_ZONE = "America/Toronto"
 const CLINIC_NAME = "Valley View Medical Centre"
 
-// Lazily construct the client so a missing key doesn't crash at import time.
 function client(): Resend | null {
   const key = process.env.RESEND_API_KEY
   if (!key) return null
@@ -12,120 +11,268 @@ function client(): Resend | null {
 }
 
 function fromAddress(): string {
-  // e.g. "Valley View Medical <bookings@valleyviewpeterborough.ca>"
   const addr = process.env.BOOKING_FROM_EMAIL || "onboarding@resend.dev"
   return `${CLINIC_NAME} <${addr}>`
 }
 
-function fmt(iso: string | null | undefined): string {
+function siteUrl(): string {
+  return process.env.NEXT_PUBLIC_SITE_URL || "https://valleyviewpeterborough.ca"
+}
+
+// "Saturday, March 28 at 4:00pm" — Taunton-style long date.
+function fmtLong(iso: string | null | undefined): string {
   if (!iso) return "your selected time"
-  return new Intl.DateTimeFormat("en-CA", {
+  const d = new Date(iso)
+  const date = new Intl.DateTimeFormat("en-US", {
     timeZone: CLINIC_TIME_ZONE,
     weekday: "long",
     month: "long",
     day: "numeric",
+  }).format(d)
+  const time = new Intl.DateTimeFormat("en-US", {
+    timeZone: CLINIC_TIME_ZONE,
     hour: "numeric",
     minute: "2-digit",
-  }).format(new Date(iso))
+  })
+    .format(d)
+    .toLowerCase()
+    .replace(" ", "")
+  return `${date} at ${time}`
 }
 
-// Shared branded HTML shell. Keeps every email consistent + simple.
-function shell(heading: string, bodyHtml: string): string {
-  return `
-  <div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;color:#1c2e4a">
-    <div style="padding:24px 0;border-bottom:2px solid #248a7e">
-      <h1 style="margin:0;font-size:18px;color:#248a7e">${CLINIC_NAME}</h1>
-      <p style="margin:4px 0 0;font-size:13px;color:#5d6b63">Peterborough</p>
-    </div>
-    <div style="padding:24px 0">
-      <h2 style="font-size:20px;margin:0 0 12px">${heading}</h2>
-      ${bodyHtml}
-    </div>
-    <div style="padding:18px 0;border-top:1px solid #e5e1d5;font-size:12px;color:#8a958e">
-      <p style="margin:0">This is a PHIPA-aligned automated message from ${CLINIC_NAME}.</p>
-      <p style="margin:6px 0 0">If you didn't request this, please call your clinic.</p>
-    </div>
-  </div>`
-}
-
-interface BookingEmailData {
+export interface BookingEmailData {
   to: string
   patientName: string
   when: string | null
+  endAt: string | null
   locationName: string
+  locationAddress: string | null
+  locationPhone: string | null
+  locationMapsUrl: string | null
   providerName: string
   appointmentType: string
 }
 
 type LifecycleEvent = "requested" | "confirmed" | "declined" | "reminder" | "cancelled"
 
-function template(event: LifecycleEvent, d: BookingEmailData): { subject: string; html: string } {
-  const first = d.patientName.split(" ")[0] || "there"
-  const details = `
-    <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px">
-      <tr><td style="padding:6px 0;color:#5d6b63">When</td><td style="padding:6px 0;text-align:right;font-weight:600">${fmt(d.when)}</td></tr>
-      <tr><td style="padding:6px 0;color:#5d6b63">Provider</td><td style="padding:6px 0;text-align:right">${d.providerName}</td></tr>
-      <tr><td style="padding:6px 0;color:#5d6b63">Type</td><td style="padding:6px 0;text-align:right">${d.appointmentType}</td></tr>
-      <tr><td style="padding:6px 0;color:#5d6b63">Clinic</td><td style="padding:6px 0;text-align:right">${d.locationName}</td></tr>
-    </table>`
+// ---- building blocks (table-based for email-client compatibility) ----
 
+function header(): string {
+  const logo = `${siteUrl()}/images/branding/vvm-logo.png`
+  return `
+  <tr><td style="padding:0 0 20px">
+    <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e5e1d5;border-radius:10px">
+      <tr>
+        <td style="padding:18px 22px" valign="middle">
+          <img src="${logo}" alt="${CLINIC_NAME}" width="56" height="56" style="vertical-align:middle;border:0" />
+          <span style="display:inline-block;margin-left:12px;vertical-align:middle">
+            <span style="font-size:18px;font-weight:700;color:#248a7e">${CLINIC_NAME}</span><br/>
+            <span style="font-size:13px;color:#5d6b63">Peterborough, Ontario</span>
+          </span>
+        </td>
+      </tr>
+    </table>
+  </td></tr>`
+}
+
+function bigDate(when: string | null): string {
+  return `
+  <tr><td style="padding:0 0 8px">
+    <p style="margin:0;font-size:15px;font-weight:700;color:#1c2e4a">Your appointment is on:</p>
+    <p style="margin:4px 0 0;font-size:26px;font-weight:800;color:#1c2e4a;line-height:1.2">${fmtLong(when)}</p>
+  </td></tr>`
+}
+
+function detailsTable(d: BookingEmailData): string {
+  return `
+  <tr><td style="padding:14px 0">
+    <table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px">
+      <tr><td style="padding:5px 0;color:#5d6b63">Provider</td><td style="padding:5px 0;text-align:right;font-weight:600">${d.providerName}</td></tr>
+      <tr><td style="padding:5px 0;color:#5d6b63">Visit type</td><td style="padding:5px 0;text-align:right">${d.appointmentType}</td></tr>
+      <tr><td style="padding:5px 0;color:#5d6b63">Clinic</td><td style="padding:5px 0;text-align:right">${d.locationName}</td></tr>
+    </table>
+  </td></tr>`
+}
+
+function policyBox(phone: string | null): string {
+  const call = phone ? ` or call us at ${phone}` : ""
+  return `
+  <tr><td style="padding:6px 0 14px">
+    <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e5e1d5;border-radius:8px">
+      <tr><td style="padding:14px 16px;font-size:13.5px;color:#5d6b63;font-style:italic;line-height:1.6">
+        If you need to cancel or reschedule, please let us know as early as possible${call} so we can offer the time to another patient.
+      </td></tr>
+    </table>
+  </td></tr>`
+}
+
+function locationBlock(d: BookingEmailData): string {
+  if (!d.locationAddress) return ""
+  const addr = d.locationMapsUrl
+    ? `<a href="${d.locationMapsUrl}" style="color:#248a7e;text-decoration:none">${d.locationAddress}</a>`
+    : d.locationAddress
+  return `
+  <tr><td style="padding:10px 0">
+    <table width="100%" cellpadding="0" cellspacing="0" style="background:#f6faf9;border-radius:8px">
+      <tr><td style="padding:16px 18px">
+        <p style="margin:0;font-size:15px;font-weight:700;color:#1c2e4a">📍 Our Location</p>
+        <p style="margin:6px 0 0;font-size:14px">${addr}</p>
+        ${d.locationPhone ? `<p style="margin:4px 0 0;font-size:14px;color:#5d6b63">${d.locationPhone}</p>` : ""}
+      </td></tr>
+    </table>
+  </td></tr>`
+}
+
+function footer(): string {
+  return `
+  <tr><td style="padding:18px 0 0;border-top:1px solid #e5e1d5">
+    <p style="margin:0;font-size:13px"><a href="${siteUrl()}" style="color:#248a7e">${siteUrl().replace("https://", "")}</a></p>
+    <p style="margin:8px 0 0;font-size:12px;color:#8a958e">This is a PHIPA-aligned automated message from ${CLINIC_NAME}. Please do not reply to this email — call the clinic for any changes.</p>
+  </td></tr>`
+}
+
+function shell(rows: string): string {
+  return `
+  <div style="background:#f5f2ea;padding:24px 0">
+    <table width="100%" cellpadding="0" cellspacing="0">
+      <tr><td align="center">
+        <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1c2e4a;background:#ffffff;border-radius:12px;padding:24px">
+          ${rows}
+        </table>
+      </td></tr>
+    </table>
+  </div>`
+}
+
+function greeting(name: string): string {
+  const first = name.split(" ")[0] || "there"
+  return `<tr><td style="padding:4px 0"><p style="margin:0;font-size:15px">Dear ${first},</p></td></tr>`
+}
+
+function para(text: string): string {
+  return `<tr><td style="padding:8px 0"><p style="margin:0;font-size:15px;line-height:1.6">${text}</p></td></tr>`
+}
+
+// ---- .ics calendar attachment ----
+function buildIcs(d: BookingEmailData): string | null {
+  if (!d.when) return null
+  const dt = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")
+  const end = d.endAt ?? new Date(new Date(d.when).getTime() + 30 * 60000).toISOString()
+  const uid = `${dt(d.when)}-${Math.random().toString(36).slice(2)}@valleyviewpeterborough.ca`
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Valley View Medical//Booking//EN",
+    "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    `UID:${uid}`,
+    `DTSTAMP:${dt(new Date().toISOString())}`,
+    `DTSTART:${dt(d.when)}`,
+    `DTEND:${dt(end)}`,
+    `SUMMARY:${d.appointmentType} — ${CLINIC_NAME}`,
+    d.locationAddress ? `LOCATION:${d.locationAddress.replace(/,/g, "\\,")}` : "",
+    `DESCRIPTION:Appointment with ${d.providerName} at ${d.locationName}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ]
+    .filter(Boolean)
+    .join("\r\n")
+}
+
+function template(event: LifecycleEvent, d: BookingEmailData): { subject: string; rows: string } {
   switch (event) {
     case "requested":
       return {
         subject: `We received your appointment request — ${CLINIC_NAME}`,
-        html: shell("Request received", `
-          <p>Hi ${first}, thanks for your request. Our staff will review it and confirm by email shortly. <b>This time is not booked until you receive confirmation.</b></p>
-          ${details}`),
+        rows:
+          header() +
+          bigDate(d.when) +
+          greeting(d.patientName) +
+          para("Thanks for your request. Our staff will review it and confirm by email shortly. <b>This time is not booked until you receive confirmation.</b>") +
+          detailsTable(d) +
+          policyBox(d.locationPhone) +
+          locationBlock(d) +
+          para("We look forward to seeing you soon!<br/>Best regards,<br/>" + CLINIC_NAME) +
+          footer(),
       }
     case "confirmed":
       return {
         subject: `Your appointment is confirmed — ${CLINIC_NAME}`,
-        html: shell("Appointment confirmed", `
-          <p>Hi ${first}, your appointment is confirmed. We look forward to seeing you.</p>
-          ${details}
-          <p style="font-size:13px;color:#5d6b63">Please arrive a few minutes early and bring your health card.</p>`),
-      }
-    case "declined":
-      return {
-        subject: `Update on your appointment request — ${CLINIC_NAME}`,
-        html: shell("Request not confirmed", `
-          <p>Hi ${first}, unfortunately we couldn't confirm your requested time. Please book another time or call the clinic and we'll be glad to help.</p>
-          ${details}`),
+        rows:
+          header() +
+          bigDate(d.when) +
+          greeting(d.patientName) +
+          para("Your appointment is confirmed. Please arrive a few minutes early and bring your health card.") +
+          detailsTable(d) +
+          policyBox(d.locationPhone) +
+          locationBlock(d) +
+          para("We look forward to seeing you soon!<br/>Best regards,<br/>" + CLINIC_NAME) +
+          footer(),
       }
     case "reminder":
       return {
         subject: `Reminder: your appointment tomorrow — ${CLINIC_NAME}`,
-        html: shell("Appointment reminder", `
-          <p>Hi ${first}, this is a reminder of your upcoming appointment.</p>
-          ${details}
-          <p style="font-size:13px;color:#5d6b63">Need to change it? Please call the clinic.</p>`),
+        rows:
+          header() +
+          bigDate(d.when) +
+          greeting(d.patientName) +
+          para("This is a friendly reminder of your upcoming appointment.") +
+          detailsTable(d) +
+          policyBox(d.locationPhone) +
+          locationBlock(d) +
+          para("We look forward to seeing you!<br/>Best regards,<br/>" + CLINIC_NAME) +
+          footer(),
+      }
+    case "declined":
+      return {
+        subject: `Update on your appointment request — ${CLINIC_NAME}`,
+        rows:
+          header() +
+          greeting(d.patientName) +
+          para(`Unfortunately we couldn't confirm your requested time (${fmtLong(d.when)}). Please book another time on our website${d.locationPhone ? `, or call us at ${d.locationPhone}` : ""} and we'll be glad to help.`) +
+          detailsTable(d) +
+          locationBlock(d) +
+          para("Best regards,<br/>" + CLINIC_NAME) +
+          footer(),
       }
     case "cancelled":
       return {
         subject: `Your appointment was cancelled — ${CLINIC_NAME}`,
-        html: shell("Appointment cancelled", `
-          <p>Hi ${first}, your appointment has been cancelled.</p>
-          ${details}
-          <p>You can book a new time on our website anytime.</p>`),
+        rows:
+          header() +
+          greeting(d.patientName) +
+          para(`Your appointment (${fmtLong(d.when)}) has been cancelled. You can book a new time on our website anytime.`) +
+          detailsTable(d) +
+          locationBlock(d) +
+          para("Best regards,<br/>" + CLINIC_NAME) +
+          footer(),
       }
   }
 }
 
-// Sends a lifecycle email. Best-effort: returns false on any failure (missing
-// key, no recipient, send error) WITHOUT throwing, so booking flows never break.
+// Best-effort lifecycle email. Returns false on any failure WITHOUT throwing,
+// so booking flows never break.
 export async function sendBookingEmail(
   event: LifecycleEvent,
   data: BookingEmailData
 ): Promise<boolean> {
   const resend = client()
   if (!resend || !data.to) return false
-  const { subject, html } = template(event, data)
+  const { subject, rows } = template(event, data)
+
+  // Attach a calendar invite for confirmed appointments + reminders.
+  const ics = event === "confirmed" || event === "reminder" ? buildIcs(data) : null
+  const attachments = ics
+    ? [{ filename: "appointment.ics", content: Buffer.from(ics).toString("base64") }]
+    : undefined
+
   try {
     const { error } = await resend.emails.send({
       from: fromAddress(),
       to: data.to,
       subject,
-      html,
+      html: shell(rows),
+      attachments,
     })
     return !error
   } catch {

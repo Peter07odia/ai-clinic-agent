@@ -20,10 +20,10 @@ export async function GET(req: Request) {
     .from("bookings")
     .select(
       `id, reminder_sent_at,
-       slot:slots!bookings_slot_id_fkey(start_at),
+       slot:slots!bookings_slot_id_fkey(start_at, end_at),
        patient:patients(full_name, email),
        provider:providers(name),
-       location:locations(name),
+       location:locations(name, address, city, province, postal_code, phone, google_maps_url),
        appointment_type:appointment_types(name)`
     )
     .eq("status", "confirmed")
@@ -35,17 +35,33 @@ export async function GET(req: Request) {
   let sent = 0
   for (const b of data ?? []) {
     const patient = b.patient as unknown as { full_name: string; email: string | null } | null
-    const slot = b.slot as unknown as { start_at: string } | null
+    const slot = b.slot as unknown as { start_at: string; end_at: string } | null
     const provider = b.provider as unknown as { name: string } | null
-    const location = b.location as unknown as { name: string } | null
+    const location = b.location as unknown as {
+      name: string
+      address: string | null
+      city: string | null
+      province: string | null
+      postal_code: string | null
+      phone: string | null
+      google_maps_url: string | null
+    } | null
     const type = b.appointment_type as unknown as { name: string } | null
     if (!patient?.email) continue
+
+    const addressParts = location
+      ? [location.address, location.city, location.province, location.postal_code].filter(Boolean)
+      : []
 
     const ok = await sendBookingEmail("reminder", {
       to: patient.email,
       patientName: patient.full_name,
       when: slot?.start_at ?? null,
+      endAt: slot?.end_at ?? null,
       locationName: location?.name ?? "Valley View Medical Centre",
+      locationAddress: addressParts.length ? addressParts.join(", ") : null,
+      locationPhone: location?.phone ?? null,
+      locationMapsUrl: location?.google_maps_url ?? null,
       providerName: provider?.name ?? "your provider",
       appointmentType: type?.name ?? "appointment",
     })

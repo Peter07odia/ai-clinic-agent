@@ -212,7 +212,11 @@ export interface BookingEmailData {
   to: string
   patientName: string
   when: string | null
+  endAt: string | null
   locationName: string
+  locationAddress: string | null
+  locationPhone: string | null
+  locationMapsUrl: string | null
   providerName: string
   appointmentType: string
 }
@@ -225,10 +229,10 @@ export async function getBookingEmailData(bookingId: string): Promise<BookingEma
     .from("bookings")
     .select(
       `id,
-       slot:slots!bookings_slot_id_fkey(start_at),
+       slot:slots!bookings_slot_id_fkey(start_at, end_at),
        patient:patients(full_name, email),
        provider:providers(name),
-       location:locations(name),
+       location:locations(name, address, city, province, postal_code, phone, google_maps_url),
        appointment_type:appointment_types(name)`
     )
     .eq("id", bookingId)
@@ -236,17 +240,34 @@ export async function getBookingEmailData(bookingId: string): Promise<BookingEma
   if (error || !data) return null
 
   const patient = data.patient as unknown as { full_name: string; email: string | null } | null
-  const slot = data.slot as unknown as { start_at: string } | null
+  const slot = data.slot as unknown as { start_at: string; end_at: string } | null
   const provider = data.provider as unknown as { name: string } | null
-  const location = data.location as unknown as { name: string } | null
+  const location = data.location as unknown as {
+    name: string
+    address: string | null
+    city: string | null
+    province: string | null
+    postal_code: string | null
+    phone: string | null
+    google_maps_url: string | null
+  } | null
   const type = data.appointment_type as unknown as { name: string } | null
 
   if (!patient?.email) return null
+
+  const addressParts = location
+    ? [location.address, location.city, location.province, location.postal_code].filter(Boolean)
+    : []
+
   return {
     to: patient.email,
     patientName: patient.full_name,
     when: slot?.start_at ?? null,
+    endAt: slot?.end_at ?? null,
     locationName: location?.name ?? "Valley View Medical Centre",
+    locationAddress: addressParts.length ? addressParts.join(", ") : null,
+    locationPhone: location?.phone ?? null,
+    locationMapsUrl: location?.google_maps_url ?? null,
     providerName: provider?.name ?? "your provider",
     appointmentType: type?.name ?? "appointment",
   }
