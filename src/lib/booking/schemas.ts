@@ -45,4 +45,6 @@ export const staffDecisionSchema = z.object({
 
 export const apptStateSchema = z.object({
   state: z.enum(["arrived", "no_show", "completed"]),
+  // Optional arrival time when marking arrived; defaults to now if omitted.
+  arrivedAt: z.string().datetime().optional(),
 })

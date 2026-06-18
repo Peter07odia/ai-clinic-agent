@@ -26,6 +26,8 @@ export interface TodayRow {
   providerName: string
   appointmentType: string
   status: string
+  arrivedAt?: string | null
+  reason?: string | null
 }
 
 // bytea comes back from PostgREST as a `\x...` hex string.
@@ -116,13 +118,13 @@ export async function getTodayAppointments(): Promise<TodayRow[]> {
   let q = sb
     .from("bookings")
     .select(
-      `id, status,
+      `id, status, reason, arrived_at,
        slot:slots!bookings_slot_id_fkey(start_at),
        patient:patients(full_name),
        provider:providers(name),
        appointment_type:appointment_types(name)`
     )
-    .in("status", ["confirmed", "completed", "no_show"])
+    .in("status", ["confirmed", "arrived", "completed", "no_show"])
     .gte("slot.start_at", start.toISOString())
     .lt("slot.start_at", end.toISOString())
 
@@ -146,6 +148,8 @@ export async function getTodayAppointments(): Promise<TodayRow[]> {
         providerName: provider?.name ?? "—",
         appointmentType: type?.name ?? "—",
         status: b.status,
+        arrivedAt: b.arrived_at as string | null,
+        reason: b.reason as string | null,
       }
     })
     .filter((r) => r.when) // drop rows whose slot fell outside today

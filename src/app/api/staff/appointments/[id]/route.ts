@@ -3,9 +3,11 @@ import { getServiceClient } from "@/lib/supabase/service"
 import { getStaffProfile } from "@/lib/booking/staff"
 import { apptStateSchema } from "@/lib/booking/schemas"
 
-// PATCH /api/staff/appointments/:id  { state: "arrived"|"no_show"|"completed" }
-// Updates a confirmed appointment's day-of state. "arrived" maps to confirmed
-// (kept as-is); no_show/completed are terminal states in the machine.
+// PATCH /api/staff/appointments/:id  { state, arrivedAt? }
+// Day-of state transitions:
+//   confirmed -> arrived (records arrived_at) | no_show
+//   arrived   -> completed | no_show
+// The log_booking_event trigger audits each status change automatically.
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -19,23 +21,29 @@ export async function PATCH(
   if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400 })
 
   const sb = getServiceClient()
-  // "arrived" is a desk concept; persist it as a status only for no_show/completed.
-  // We record arrived as a note but keep status confirmed so it stays in Today.
-  if (parsed.data.state === "arrived") {
-    const { error } = await sb
+  const { state, arrivedAt } = parsed.data
+
+  if (state === "arrived") {
+    // From confirmed → arrived, stamping the arrival time (now, or staff-supplied).
+    const { data, error } = await sb
       .from("bookings")
-      .update({ notes_internal: "arrived" })
+      .update({ status: "arrived", arrived_at: arrivedAt ?? new Date().toISOString() })
       .eq("id", id)
       .eq("status", "confirmed")
+      .select("id")
     if (error) return NextResponse.json({ error: "update_failed" }, { status: 500 })
+    if (!data?.length) return NextResponse.json({ error: "not_confirmed" }, { status: 409 })
     return NextResponse.json({ ok: true, state: "arrived" })
   }
 
-  const { error } = await sb
+  // no_show / completed. Allowed from confirmed or arrived (not from terminal states).
+  const { data, error } = await sb
     .from("bookings")
-    .update({ status: parsed.data.state })
+    .update({ status: state })
     .eq("id", id)
-    .eq("status", "confirmed")
+    .in("status", ["confirmed", "arrived"])
+    .select("id")
   if (error) return NextResponse.json({ error: "update_failed" }, { status: 500 })
-  return NextResponse.json({ ok: true, state: parsed.data.state })
+  if (!data?.length) return NextResponse.json({ error: "invalid_transition" }, { status: 409 })
+  return NextResponse.json({ ok: true, state })
 }

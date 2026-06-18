@@ -1,7 +1,7 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import {
   CalendarClock,
   CalendarDays,
@@ -11,6 +11,7 @@ import {
   Mail,
   MapPin,
   Phone,
+  Search,
   Settings,
   ShieldCheck,
   UserRound,
@@ -23,6 +24,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { AvailabilityEditor } from "./availability-editor"
 import type { RequestRow, TodayRow } from "@/lib/booking/staff-queries"
 import { cn } from "@/lib/utils"
@@ -233,6 +237,70 @@ function RequestCard({
   )
 }
 
+// "Arrived" with a small popover: confirm Now, or enter a specific time.
+function ArrivedButton({
+  disabled,
+  slotTime,
+  onConfirm,
+}: {
+  disabled: boolean
+  slotTime: string
+  onConfirm: (arrivedAtIso: string) => void
+}) {
+  const [open, setOpen] = useState(false)
+  // Default the custom field to "now" as HH:MM (clinic-local, via the input).
+  const [customTime, setCustomTime] = useState("")
+
+  function confirmNow() {
+    onConfirm(new Date().toISOString())
+    setOpen(false)
+  }
+  function confirmCustom() {
+    if (!customTime) return
+    // Apply the entered HH:MM to the appointment's date (today).
+    const base = new Date(slotTime)
+    const [h, m] = customTime.split(":").map(Number)
+    base.setHours(h, m, 0, 0)
+    onConfirm(base.toISOString())
+    setOpen(false)
+  }
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button size="sm" variant="secondary" disabled={disabled}>
+          Arrived
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-64 space-y-3">
+        <div>
+          <p className="text-sm font-medium text-foreground">Mark arrived</p>
+          <p className="text-xs text-muted-foreground">When did the patient arrive?</p>
+        </div>
+        <Button size="sm" className="w-full" onClick={confirmNow}>
+          Arrived now
+        </Button>
+        <div className="space-y-1.5">
+          <Label htmlFor="arrived-time" className="text-xs">
+            Or enter a time
+          </Label>
+          <div className="flex gap-2">
+            <Input
+              id="arrived-time"
+              type="time"
+              value={customTime}
+              onChange={(e) => setCustomTime(e.target.value)}
+            />
+            <Button size="sm" variant="outline" disabled={!customTime} onClick={confirmCustom}>
+              Set
+            </Button>
+          </div>
+        </div>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
 function AppointmentRow({
   appointment,
   busy,
@@ -241,9 +309,14 @@ function AppointmentRow({
 }: {
   appointment: TodayRow
   busy: string | null
-  onSetState?: (id: string, state: "arrived" | "no_show" | "completed") => void
+  onSetState?: (
+    id: string,
+    state: "arrived" | "no_show" | "completed",
+    arrivedAt?: string
+  ) => void
   actions?: boolean
 }) {
+  const isBusy = busy === appointment.bookingId
   return (
     <div className="grid gap-3 px-4 py-3 sm:grid-cols-[5rem_1fr_auto] sm:items-center">
       <div className="font-medium tabular-nums text-primary">
@@ -254,22 +327,24 @@ function AppointmentRow({
         <p className="text-sm text-muted-foreground">
           {appointment.appointmentType} · {appointment.providerName}
         </p>
+        {appointment.reason && (
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+            Reason: {appointment.reason}
+          </p>
+        )}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {actions && appointment.status === "confirmed" && onSetState ? (
           <>
-            <Button
-              size="sm"
-              variant="secondary"
-              disabled={busy === appointment.bookingId}
-              onClick={() => onSetState(appointment.bookingId, "arrived")}
-            >
-              Arrived
-            </Button>
+            <ArrivedButton
+              disabled={isBusy}
+              slotTime={appointment.when}
+              onConfirm={(at) => onSetState(appointment.bookingId, "arrived", at)}
+            />
             <Button
               size="sm"
               variant="outline"
-              disabled={busy === appointment.bookingId}
+              disabled={isBusy}
               onClick={() => onSetState(appointment.bookingId, "no_show")}
               className="text-destructive hover:text-destructive"
             >
@@ -278,10 +353,15 @@ function AppointmentRow({
           </>
         ) : actions && appointment.status === "arrived" && onSetState ? (
           <>
-            <StatusBadge status={appointment.status} />
+            <Badge
+              variant="outline"
+              className="border-success/25 bg-success/10 text-success"
+            >
+              Arrived{appointment.arrivedAt ? ` ${formatAppointmentTime(appointment.arrivedAt)}` : ""}
+            </Badge>
             <Button
               size="sm"
-              disabled={busy === appointment.bookingId}
+              disabled={isBusy}
               onClick={() => onSetState(appointment.bookingId, "completed")}
             >
               Complete
@@ -291,6 +371,80 @@ function AppointmentRow({
           <StatusBadge status={appointment.status} />
         )}
       </div>
+    </div>
+  )
+}
+
+// Quick lookup for when a patient walks up to the desk.
+function PatientSearch({
+  busy,
+  onSetState,
+}: {
+  busy: string | null
+  onSetState: (id: string, state: "arrived" | "no_show" | "completed", arrivedAt?: string) => void
+}) {
+  const [q, setQ] = useState("")
+  const [results, setResults] = useState<TodayRow[]>([])
+  const [searching, setSearching] = useState(false)
+
+  useEffect(() => {
+    const term = q.trim()
+    if (term.length < 2) {
+      setResults([])
+      return
+    }
+    setSearching(true)
+    const t = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/staff/search?q=${encodeURIComponent(term)}`)
+        const data = await res.json()
+        setResults(res.ok ? (data.results ?? []) : [])
+      } finally {
+        setSearching(false)
+      }
+    }, 250)
+    return () => clearTimeout(t)
+  }, [q])
+
+  return (
+    <div className="space-y-3">
+      <div className="relative">
+        <Search
+          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <Input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search a patient by name or phone to check them in…"
+          className="pl-9"
+          aria-label="Search patients"
+        />
+      </div>
+
+      {q.trim().length >= 2 && (
+        <Card className="p-0">
+          {searching && results.length === 0 ? (
+            <p className="px-4 py-3 text-sm text-muted-foreground">Searching…</p>
+          ) : results.length === 0 ? (
+            <p className="px-4 py-3 text-sm text-muted-foreground">
+              No upcoming appointments match “{q.trim()}”.
+            </p>
+          ) : (
+            <div className="divide-y divide-border">
+              {results.map((r) => (
+                <AppointmentRow
+                  key={r.bookingId}
+                  appointment={r}
+                  busy={busy}
+                  onSetState={onSetState}
+                  actions
+                />
+              ))}
+            </div>
+          )}
+        </Card>
+      )}
     </div>
   )
 }
@@ -316,12 +470,16 @@ export function StaffDashboard({ requests, today, upcoming }: StaffDashboardProp
     router.refresh()
   }
 
-  async function setState(id: string, state: "arrived" | "no_show" | "completed") {
+  async function setState(
+    id: string,
+    state: "arrived" | "no_show" | "completed",
+    arrivedAt?: string
+  ) {
     setBusy(id)
     const res = await fetch(`/api/staff/appointments/${id}`, {
       method: "PATCH",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ state }),
+      body: JSON.stringify(arrivedAt ? { state, arrivedAt } : { state }),
     })
     setBusy(null)
     if (!res.ok) {
@@ -372,6 +530,8 @@ export function StaffDashboard({ requests, today, upcoming }: StaffDashboardProp
           detail={upcoming.length === 1 ? "Upcoming appointment" : "Upcoming appointments"}
         />
       </div>
+
+      <PatientSearch busy={busy} onSetState={setState} />
 
       <Tabs defaultValue="requests" className="gap-4">
         <TabsList className="grid w-full grid-cols-2 gap-1 rounded-xl bg-muted/70 p-1 group-data-horizontal/tabs:h-auto sm:grid-cols-4">
