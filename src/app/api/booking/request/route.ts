@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { getServiceClient } from "@/lib/supabase/service"
-import { bookingRequestSchema } from "@/lib/booking/schemas"
+import { bookingRequestSchema, splitHealthCard } from "@/lib/booking/schemas"
 import { encryptHealthCard } from "@/lib/booking/crypto"
 
 export async function POST(req: Request) {
@@ -12,7 +12,11 @@ export async function POST(req: Request) {
   const r = parsed.data
   const sb = getServiceClient()
 
-  // 1. patient (insert; health card encrypted app-side, stored as bytea)
+  // Split OHIP version code (if present) from the 10-digit number; non-OHIP
+  // inputs pass through unchanged (out-of-province patients allowed).
+  const { number: hcNumber, version: hcVersion } = splitHealthCard(r.healthCard)
+
+  // 1. patient (insert; health card number encrypted app-side, stored as bytea)
   const { data: patient, error: pErr } = await sb.from("patients").insert({
     full_name: r.fullName,
     dob: r.dob,
@@ -20,7 +24,8 @@ export async function POST(req: Request) {
     email: r.email || null,
     address: r.address || null,
     // bytea over PostgREST: hex string with the `\x` prefix Postgres decodes.
-    health_card_enc: "\\x" + encryptHealthCard(r.healthCard).toString("hex"),
+    health_card_enc: "\\x" + encryptHealthCard(hcNumber).toString("hex"),
+    health_card_version: hcVersion,
   }).select("id").single()
   if (pErr || !patient) return NextResponse.json({ error: "patient_failed" }, { status: 500 })
 

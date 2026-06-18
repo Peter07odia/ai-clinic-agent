@@ -14,7 +14,13 @@ export const patientInfoSchema = z.object({
   dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date of birth is required"),
   healthCard: z
     .string()
-    .regex(/^\d{4}-\d{3}-\d{3}$/, "Health card format: 1234-567-890"),
+    .trim()
+    .min(5, "Please enter your health card number")
+    .max(30)
+    .refine(
+      (v) => (v.match(/\d/g)?.length ?? 0) >= 5,
+      "Enter a valid health card number"
+    ),
   phone: z
     .string()
     .min(10, "Please enter a valid phone number")
@@ -71,9 +77,9 @@ export function PatientInfoStep({
           required
           error={errors.healthCard?.message}
           htmlFor="healthCard"
-          hint="Format: 1234-567-890 · stored encrypted"
+          hint="Ontario: 1234-567-890 (plus 2-letter code if on your card). Other provinces accepted. Stored encrypted."
         >
-          <Input id="healthCard" placeholder="1234-567-890" inputMode="numeric" {...register("healthCard")} />
+          <Input id="healthCard" placeholder="1234-567-890-AB" {...register("healthCard")} />
         </FieldWrap>
 
         <div className="grid gap-4 sm:grid-cols-2">
