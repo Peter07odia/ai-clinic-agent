@@ -44,7 +44,7 @@ export async function getPendingRequests(): Promise<RequestRow[]> {
     .from("bookings")
     .select(
       `id, reason, created_at, status,
-       slot:slots(start_at),
+       slot:slots!bookings_slot_id_fkey(start_at),
        patient:patients(full_name, dob, phone, email, health_card_enc, health_card_version),
        provider:providers(name),
        location:locations(name),
@@ -117,7 +117,7 @@ export async function getTodayAppointments(): Promise<TodayRow[]> {
     .from("bookings")
     .select(
       `id, status,
-       slot:slots(start_at),
+       slot:slots!bookings_slot_id_fkey(start_at),
        patient:patients(full_name),
        provider:providers(name),
        appointment_type:appointment_types(name)`
