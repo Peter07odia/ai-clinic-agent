@@ -99,5 +99,12 @@ export async function POST(req: Request) {
   })
   if (genErr) return NextResponse.json({ error: "generate_failed" }, { status: 500 })
 
-  return NextResponse.json({ ok: true })
+  // Count the open slots this provider now has, for the confirmation message.
+  const { count } = await sb
+    .from("slots")
+    .select("id", { count: "exact", head: true })
+    .eq("provider_id", providerId)
+    .eq("status", "open")
+
+  return NextResponse.json({ ok: true, openSlots: count ?? 0, openDays: rows.length })
 }

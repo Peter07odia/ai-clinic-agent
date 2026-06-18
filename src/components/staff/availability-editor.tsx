@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { Check, Plus, Settings, Trash2 } from "lucide-react"
+import { AlertTriangle, CalendarCheck, Check, Copy, Plus, Settings, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
 import { Card } from "@/components/ui/card"
@@ -80,6 +80,8 @@ export function AvailabilityEditor() {
   const [exceptions, setExceptions] = useState<ExceptionRow[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [copying, setCopying] = useState(false)
+  const [lastSaved, setLastSaved] = useState<{ openSlots: number; openDays: number } | null>(null)
 
   // Load providers + types once.
   useEffect(() => {
@@ -135,38 +137,81 @@ export function AvailabilityEditor() {
     () => week.reduce((sum, d) => sum + slotsFor(d), 0),
     [week]
   )
+  const providerName = providers.find((p) => p.id === providerId)?.name ?? "this doctor"
 
   function update(weekday: number, patch: Partial<DayRow>) {
     setWeek((w) => w.map((d) => (d.weekday === weekday ? { ...d, ...patch } : d)))
+    setLastSaved(null) // unsaved changes invalidate the confirmation
   }
 
-  async function save() {
-    if (!providerId) return
-    setSaving(true)
+  // Plain-English summary of what patients will be able to book.
+  const scheduleSummary = useMemo(() => {
+    const openDays = week.filter((d) => d.on)
+    if (openDays.length === 0) return null
+    // Group consecutive same-hours days into ranges (e.g. "Mon–Fri 9:00 AM–4:00 PM").
+    const label = (d: DayRow) => `${fmtTime(d.start)}–${fmtTime(d.end)}`
+    const allSame = openDays.every((d) => label(d) === label(openDays[0]))
+    const dayNames = openDays.map((d) => d.label.slice(0, 3))
+    const dayPart =
+      dayNames.length > 2 && allSame ? `${dayNames[0]}–${dayNames[dayNames.length - 1]}` : dayNames.join(", ")
+    return allSame ? `${dayPart}, ${label(openDays[0])}` : `${dayNames.join(", ")} (varies)`
+  }, [week])
+
+  // Save a given provider's week. Returns the API result (or null on failure).
+  async function saveFor(targetProviderId: string, targetWeek: DayRow[]) {
     const res = await fetch("/api/staff/availability", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        providerId,
+        providerId: targetProviderId,
         appointmentTypeId: types[0]?.id ?? null,
-        week: week.map(({ weekday, on, start, end, slotMinutes }) => ({
+        week: targetWeek.map(({ weekday, on, start, end, slotMinutes }) => ({
           weekday,
           on,
           start,
           end,
           slotMinutes,
         })),
-        exceptions: exceptions
-          .filter((e) => e.date)
-          .map((e) => ({ date: e.date, reason: e.reason || undefined })),
+        // Exceptions only apply to the provider currently being edited.
+        exceptions:
+          targetProviderId === providerId
+            ? exceptions.filter((e) => e.date).map((e) => ({ date: e.date, reason: e.reason || undefined }))
+            : [],
       }),
     })
+    if (!res.ok) return null
+    return (await res.json()) as { openSlots: number; openDays: number }
+  }
+
+  async function save() {
+    if (!providerId) return
+    setSaving(true)
+    const result = await saveFor(providerId, week)
     setSaving(false)
-    if (!res.ok) {
+    if (!result) {
       toast.error("Could not save the schedule. Try again.")
       return
     }
-    toast.success("Schedule saved and slots regenerated")
+    setLastSaved({ openSlots: result.openSlots, openDays: result.openDays })
+    toast.success(`Saved — ${result.openSlots} bookable slots created`)
+  }
+
+  // Apply this provider's weekly hours to every OTHER provider, then save each.
+  async function copyToOthers() {
+    const others = providers.filter((p) => p.id !== providerId)
+    if (others.length === 0) return
+    setCopying(true)
+    let ok = 0
+    for (const p of others) {
+      const r = await saveFor(p.id, week)
+      if (r) ok++
+    }
+    setCopying(false)
+    if (ok === others.length) {
+      toast.success(`Copied this schedule to ${ok} other doctor${ok === 1 ? "" : "s"}`)
+    } else {
+      toast.error(`Copied to ${ok} of ${others.length} doctors — some failed`)
+    }
   }
 
   if (loading) return <p className="text-sm text-muted-foreground">Loading…</p>
@@ -194,7 +239,10 @@ export function AvailabilityEditor() {
             <button
               key={p.id}
               type="button"
-              onClick={() => setProviderId(p.id)}
+              onClick={() => {
+                setProviderId(p.id)
+                setLastSaved(null) // switching doctors clears the previous confirmation
+              }}
               className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
                 providerId === p.id
                   ? "bg-primary text-primary-foreground"
@@ -207,6 +255,24 @@ export function AvailabilityEditor() {
         </div>
         <Badge variant="secondary">≈ {weeklyTotal} bookable slots / week</Badge>
       </div>
+
+      {/* Plain-English preview of what patients will see, or a warning if none. */}
+      {scheduleSummary ? (
+        <div className="flex items-start gap-2.5 rounded-lg border border-border bg-card px-4 py-3">
+          <CalendarCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+          <p className="text-sm text-foreground">
+            Patients can book <b>{providerName}</b>: {scheduleSummary}.
+          </p>
+        </div>
+      ) : (
+        <div className="flex items-start gap-2.5 rounded-lg border border-amber-300/60 bg-amber-50 px-4 py-3">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden="true" />
+          <p className="text-sm text-amber-800">
+            <b>No open days set.</b> Patients can&apos;t book {providerName} until you
+            turn on at least one day and save.
+          </p>
+        </div>
+      )}
 
       <Card className="divide-y divide-border overflow-hidden p-0">
         {week.map((row) => (
@@ -318,9 +384,35 @@ export function AvailabilityEditor() {
         )}
       </div>
 
-      <Button onClick={save} disabled={saving}>
-        <Check className="size-4" /> {saving ? "Saving…" : "Save schedule"}
-      </Button>
+      {/* Save confirmation — shows after a successful save until the next edit. */}
+      {lastSaved && (
+        <div className="flex items-start gap-2.5 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3">
+          <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+          <p className="text-sm text-foreground">
+            <b>Saved.</b> {lastSaved.openSlots} bookable slots created for{" "}
+            {providerName} over the next 60 days
+            {scheduleSummary ? ` (${scheduleSummary})` : ""}. These are live on the
+            booking page now.
+          </p>
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <Button onClick={save} disabled={saving || copying}>
+          <Check className="size-4" /> {saving ? "Saving…" : "Save schedule"}
+        </Button>
+        {providers.length > 1 && (
+          <Button
+            variant="outline"
+            onClick={copyToOthers}
+            disabled={saving || copying}
+            title="Apply these same weekly hours to every other doctor"
+          >
+            <Copy className="size-4" />
+            {copying ? "Copying…" : `Copy hours to other doctors`}
+          </Button>
+        )}
+      </div>
     </div>
   )
 }
