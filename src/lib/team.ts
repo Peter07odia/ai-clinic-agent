@@ -34,6 +34,7 @@ export const TEAM_MEMBER_IMAGE_FALLBACK = "/images/branding/vvm-logo.png"
 
 export const TEAM_MEMBER_IMAGE_BY_BIO_ID: Record<string, string> = {
   "babajide-olawale-odusan": TEAM_MEMBER_IMAGE_FALLBACK,
+  "henry-oghotuoma": TEAM_MEMBER_IMAGE_FALLBACK,
 }
 
 export const TEAM_MEMBER_BIOS: TeamMemberBio[] = [
@@ -49,6 +50,18 @@ export const TEAM_MEMBER_BIOS: TeamMemberBio[] = [
       "He is a Member of the Royal College of General Practitioners and is also a certificant of the College of Family Physicians of Canada. Dr. Odusan remains committed to delivering compassionate, high-quality, and accessible healthcare while supporting the wellbeing of individuals and families within the community.",
     ],
   },
+  {
+    id: "henry-oghotuoma",
+    name: "Dr. Henry Oghotuoma",
+    role: "MBBS, MRCGP, CCFP | Family Physician",
+    paragraphs: [
+      "Dr. Henry Oghotuoma, MBBS, MRCGP, CCFP, is an experienced Family Physician with a strong background in General Practice within the United Kingdom. He earned his medical degree in Nigeria before relocating to the UK to undertake postgraduate medical training and advance his clinical career.",
+      "He completed his GP Specialty Training through the Durham and Tees Valley GP Specialty Training Programme, where he gained extensive multidisciplinary experience across Geriatric Medicine, Paediatrics, Emergency Medicine, and Community Family Practice. Through both his training and clinical practice, Dr. Oghotuoma has developed a patient-centred approach rooted in evidence-based medicine, continuity of care, preventive healthcare, and holistic family medicine.",
+      "In addition to his work in General Practice, Dr. Oghotuoma served as a Senior House Officer in Orthopaedic Surgery within the NHS. This role enhanced his expertise in acute clinical assessment, musculoskeletal medicine, postoperative management, multidisciplinary teamwork, and the care of patients with complex medical and surgical needs across both hospital and community settings.",
+      "Dr. Oghotuoma has worked across several hospitals and GP practices throughout Northern England, providing comprehensive care to diverse patient populations. His clinical interests include preventive medicine, chronic disease management, paediatrics, elderly care, musculoskeletal medicine, mental health, acute care medicine, and holistic family healthcare.",
+      "He is a Member of the Royal College of General Practitioners (MRCGP) and a certificant of the College of Family Physicians of Canada (CCFP). Dr. Oghotuoma remains committed to delivering compassionate, high-quality, and accessible healthcare while supporting the wellbeing of individuals and families within the community.",
+    ],
+  },
 ]
 
 export const TEAM_LOCATIONS: LocationTeam[] = [
@@ -56,6 +69,16 @@ export const TEAM_LOCATIONS: LocationTeam[] = [
     locationSlug: "lansdowne-mall",
     locationName: "Lansdowne Mall",
     sections: [
+      {
+        title: "Doctors",
+        members: [
+          {
+            name: "Dr. Henry Oghotuoma",
+            role: "MBBS, MRCGP, CCFP | Family Physician",
+            bioId: "henry-oghotuoma",
+          },
+        ],
+      },
       {
         title: "Management",
         members: [{ name: "Musab Waseem", role: "Clinic Manager" }],
