@@ -43,22 +43,59 @@ export interface DbWaitTime {
   updated_at: string
 }
 
-export interface DbAppointment {
+// Booking system types (the old `appointments` table was dropped; `bookings`
+// replaces it). See supabase/migrations/0001_booking_system.sql.
+
+export interface DbProvider {
   id: string
   location_id: string
-  service_id: string
-  first_name: string
-  last_name: string
-  email: string
-  phone: string
-  date_of_birth: string
-  health_card_number: string | null
-  preferred_date: string
-  time_slot: string
+  name: string
+  specialty: string | null
+  active: boolean
+  created_at: string
+}
+
+export interface DbAppointmentType {
+  id: string
+  name: string
+  default_minutes: number
+  active: boolean
+}
+
+export type SlotStatus = "open" | "held" | "booked" | "blocked"
+
+export interface DbSlot {
+  id: string
+  provider_id: string
+  location_id: string
+  appointment_type_id: string | null
+  start_at: string
+  end_at: string
+  status: SlotStatus
+  hold_expires_at: string | null
+  booking_id: string | null
+  created_at: string
+}
+
+export type BookingStatus =
+  | "pending" | "confirmed" | "declined" | "cancelled" | "completed" | "no_show"
+
+export interface DbBooking {
+  id: string
+  slot_id: string | null
+  patient_id: string
+  provider_id: string
+  location_id: string
+  appointment_type_id: string | null
   reason: string | null
-  is_new_patient: boolean
-  status: "pending" | "confirmed" | "cancelled" | "completed"
-  confirmation_code: string
+  status: BookingStatus
+  source: string
+  notes_internal: string | null
+  consent_given_at: string | null
+  confirmed_at: string | null
+  confirmed_by: string | null
+  cancelled_at: string | null
+  cancel_reason: string | null
   created_at: string
 }
 
