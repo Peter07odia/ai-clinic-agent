@@ -1,7 +1,16 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { AlertTriangle, CalendarCheck, Check, Copy, Plus, Settings, Trash2 } from "lucide-react"
+import {
+  AlertTriangle,
+  CalendarCheck,
+  Check,
+  Copy,
+  Plus,
+  Settings,
+  Trash2,
+  UserRound,
+} from "lucide-react"
 import { toast } from "sonner"
 
 import { Card } from "@/components/ui/card"
@@ -214,7 +223,13 @@ export function AvailabilityEditor() {
     }
   }
 
-  if (loading) return <p className="text-sm text-muted-foreground">Loading…</p>
+  if (loading) {
+    return (
+      <Card className="p-8 text-center text-sm text-muted-foreground">
+        Loading availability…
+      </Card>
+    )
+  }
   if (providers.length === 0)
     return (
       <Card className="p-8 text-center text-sm text-muted-foreground">
@@ -224,37 +239,48 @@ export function AvailabilityEditor() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start gap-3 rounded-xl bg-primary/5 p-4">
-        <Settings className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
-        <p className="text-sm text-primary">
-          <b>Set weekly hours once.</b> The system turns them into bookable slots
-          automatically — you never enter individual appointments. Add exceptions
-          below to close specific dates.
-        </p>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1.5">
-          {providers.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => {
-                setProviderId(p.id)
-                setLastSaved(null) // switching doctors clears the previous confirmation
-              }}
-              className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                providerId === p.id
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {p.name}
-            </button>
-          ))}
+      <Card className="p-0">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border px-4 py-4 sm:px-5">
+          <div className="max-w-2xl">
+            <div className="flex items-center gap-2 text-sm font-medium text-primary">
+              <Settings className="size-4" aria-hidden="true" />
+              Availability
+            </div>
+            <h2 className="mt-1 text-lg font-semibold text-foreground">
+              Weekly booking hours
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Set reusable hours, then close individual dates for holidays or time off.
+            </p>
+          </div>
+          <Badge variant="secondary">≈ {weeklyTotal} slots / week</Badge>
         </div>
-        <Badge variant="secondary">≈ {weeklyTotal} bookable slots / week</Badge>
-      </div>
+        <div className="space-y-3 px-4 py-4 sm:px-5">
+          <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+            <UserRound className="size-4 text-primary" aria-hidden="true" />
+            Provider
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {providers.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => {
+                  setProviderId(p.id)
+                  setLastSaved(null) // switching doctors clears the previous confirmation
+                }}
+                className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
+                  providerId === p.id
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-background text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {p.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      </Card>
 
       {/* Plain-English preview of what patients will see, or a warning if none. */}
       {scheduleSummary ? (
@@ -278,12 +304,12 @@ export function AvailabilityEditor() {
         {week.map((row) => (
           <div
             key={row.weekday}
-            className={`flex flex-wrap items-center gap-4 px-4 py-3 ${row.on ? "" : "bg-muted/40"}`}
+            className={`grid gap-3 px-4 py-3 sm:grid-cols-[9rem_1fr] sm:items-center ${row.on ? "" : "bg-muted/40"}`}
           >
             <button
               type="button"
               onClick={() => update(row.weekday, { on: !row.on })}
-              className="flex w-32 items-center gap-3"
+              className="flex items-center gap-3 text-left"
               aria-pressed={row.on}
             >
               <span
@@ -299,15 +325,26 @@ export function AvailabilityEditor() {
             </button>
 
             {row.on ? (
-              <div className="flex flex-1 flex-wrap items-center gap-2">
-                <TimeSelect value={row.start} onChange={(v) => update(row.weekday, { start: v })} options={TIME_OPTIONS} />
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <TimeSelect
+                  value={row.start}
+                  onChange={(v) => update(row.weekday, { start: v })}
+                  options={TIME_OPTIONS}
+                  ariaLabel={`${row.label} start time`}
+                />
                 <span className="text-sm text-muted-foreground">to</span>
-                <TimeSelect value={row.end} onChange={(v) => update(row.weekday, { end: v })} options={TIME_OPTIONS.filter((t) => t > row.start)} />
-                <span className="ml-1 text-sm text-muted-foreground">in</span>
+                <TimeSelect
+                  value={row.end}
+                  onChange={(v) => update(row.weekday, { end: v })}
+                  options={TIME_OPTIONS.filter((t) => t > row.start)}
+                  ariaLabel={`${row.label} end time`}
+                />
+                <span className="text-sm text-muted-foreground">slots</span>
                 <select
                   value={row.slotMinutes}
                   onChange={(e) => update(row.weekday, { slotMinutes: Number(e.target.value) })}
-                  className="rounded-md border border-border bg-card px-2 py-1.5 text-sm"
+                  aria-label={`${row.label} slot length`}
+                  className="h-8 rounded-md border border-border bg-card px-2 text-sm"
                 >
                   {SLOT_LENGTHS.map((s) => (
                     <option key={s} value={s}>
@@ -346,7 +383,9 @@ export function AvailabilityEditor() {
 
       <div className="space-y-2.5">
         {exceptions.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No exceptions set.</p>
+          <div className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+            No closed dates set.
+          </div>
         ) : (
           exceptions.map((ex) => (
             <Card key={ex.id} className="flex flex-wrap items-end gap-3 p-3.5">
@@ -433,16 +472,19 @@ function TimeSelect({
   value,
   onChange,
   options,
+  ariaLabel,
 }: {
   value: string
   onChange: (v: string) => void
   options: string[]
+  ariaLabel: string
 }) {
   return (
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="rounded-md border border-border bg-card px-2 py-1.5 text-sm"
+      aria-label={ariaLabel}
+      className="h-8 rounded-md border border-border bg-card px-2 text-sm"
     >
       {options.map((t) => (
         <option key={t} value={t}>

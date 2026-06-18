@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation"
 import { getStaffProfile } from "@/lib/booking/staff"
 import {
+  getManagedProviders,
   getPendingRequests,
   getTodayAppointments,
   getUpcomingAppointments,
@@ -15,11 +16,19 @@ export default async function AdminPage() {
   const profile = await getStaffProfile()
   if (!profile) redirect("/admin/login")
 
-  const [requests, today, upcoming] = await Promise.all([
+  const [requests, today, upcoming, providers] = await Promise.all([
     getPendingRequests(),
     getTodayAppointments(),
     getUpcomingAppointments(),
+    getManagedProviders(),
   ])
 
-  return <StaffDashboard requests={requests} today={today} upcoming={upcoming} />
+  return (
+    <StaffDashboard
+      requests={requests}
+      today={today}
+      upcoming={upcoming}
+      providers={providers}
+    />
+  )
 }

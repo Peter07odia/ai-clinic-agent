@@ -4,7 +4,7 @@ import { GeistMono } from "geist/font/mono"
 import { ThemeProvider } from "next-themes"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { Toaster } from "@/components/ui/sonner"
-import { ChatWidget } from "@/components/chat/chat-widget"
+import { RouteChatWidget } from "@/components/layout/route-chat-widget"
 import { PreferredLocationProvider } from "@/components/providers/preferred-location-provider"
 import { AuthHashHandler } from "@/components/providers/auth-hash-handler"
 import "./globals.css"
@@ -59,7 +59,7 @@ export default function RootLayout({
             <TooltipProvider>
               <AuthHashHandler />
               {children}
-              <ChatWidget />
+              <RouteChatWidget />
               <Toaster />
             </TooltipProvider>
           </PreferredLocationProvider>
