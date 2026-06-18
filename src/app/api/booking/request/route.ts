@@ -2,6 +2,8 @@ import { NextResponse } from "next/server"
 import { getServiceClient } from "@/lib/supabase/service"
 import { bookingRequestSchema, splitHealthCard } from "@/lib/booking/schemas"
 import { encryptHealthCard } from "@/lib/booking/crypto"
+import { getBookingEmailData } from "@/lib/booking/staff-queries"
+import { sendBookingEmail } from "@/lib/booking/email"
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null)
@@ -42,6 +44,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: msg }, { status: 409 })
   }
 
-  // Email notifications are wired in a later phase.
+  // Best-effort "request received" email (never blocks the booking).
+  const emailData = await getBookingEmailData(bookingId as string)
+  if (emailData) await sendBookingEmail("requested", emailData)
+
   return NextResponse.json({ bookingId, status: "pending" }, { status: 201 })
 }

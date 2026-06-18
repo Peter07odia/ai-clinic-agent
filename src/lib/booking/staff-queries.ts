@@ -207,3 +207,47 @@ export async function getUpcomingAppointments(days = 30): Promise<TodayRow[]> {
     .filter((r) => r.when)
     .sort((a, b) => a.when.localeCompare(b.when))
 }
+
+export interface BookingEmailData {
+  to: string
+  patientName: string
+  when: string | null
+  locationName: string
+  providerName: string
+  appointmentType: string
+}
+
+// Fetches the fields needed to email a patient about a booking. Returns null if
+// the patient has no email on file (e.g. phone-only booking).
+export async function getBookingEmailData(bookingId: string): Promise<BookingEmailData | null> {
+  const sb = getServiceClient()
+  const { data, error } = await sb
+    .from("bookings")
+    .select(
+      `id,
+       slot:slots!bookings_slot_id_fkey(start_at),
+       patient:patients(full_name, email),
+       provider:providers(name),
+       location:locations(name),
+       appointment_type:appointment_types(name)`
+    )
+    .eq("id", bookingId)
+    .single()
+  if (error || !data) return null
+
+  const patient = data.patient as unknown as { full_name: string; email: string | null } | null
+  const slot = data.slot as unknown as { start_at: string } | null
+  const provider = data.provider as unknown as { name: string } | null
+  const location = data.location as unknown as { name: string } | null
+  const type = data.appointment_type as unknown as { name: string } | null
+
+  if (!patient?.email) return null
+  return {
+    to: patient.email,
+    patientName: patient.full_name,
+    when: slot?.start_at ?? null,
+    locationName: location?.name ?? "Valley View Medical Centre",
+    providerName: provider?.name ?? "your provider",
+    appointmentType: type?.name ?? "appointment",
+  }
+}

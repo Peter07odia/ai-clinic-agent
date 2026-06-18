@@ -2,6 +2,8 @@ import { NextResponse } from "next/server"
 import { getServiceClient } from "@/lib/supabase/service"
 import { getStaffProfile } from "@/lib/booking/staff"
 import { staffDecisionSchema } from "@/lib/booking/schemas"
+import { getBookingEmailData } from "@/lib/booking/staff-queries"
+import { sendBookingEmail } from "@/lib/booking/email"
 
 // PATCH /api/staff/requests/:id  { decision: "confirmed"|"declined", cancelReason? }
 // Confirms or declines a pending request. The log_booking_event trigger writes
@@ -37,6 +39,11 @@ export async function PATCH(
     .eq("status", "pending") // only act on still-pending requests
   if (error) return NextResponse.json({ error: "update_failed" }, { status: 500 })
 
-  // Email notification is wired in a later phase.
+  // Best-effort patient email for the decision (never blocks the response).
+  const emailData = await getBookingEmailData(id)
+  if (emailData) {
+    await sendBookingEmail(parsed.data.decision === "confirmed" ? "confirmed" : "declined", emailData)
+  }
+
   return NextResponse.json({ ok: true, decision: parsed.data.decision })
 }
