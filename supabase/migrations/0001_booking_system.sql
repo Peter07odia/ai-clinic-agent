@@ -169,8 +169,10 @@ declare
   d date := p_from;
   tmpl record;
   cur timestamptz;
+  day_end timestamptz;
   loc uuid;
   n int := 0;
+  tz text := 'America/Toronto';  -- clinic timezone; template times are wall-clock
 begin
   select location_id into loc from public.providers where id = p_provider;
   while d <= p_to loop
@@ -186,8 +188,11 @@ begin
         where e.provider_id = p_provider and e.date = d
           and e.type = 'block' and e.start_time is null
       ) then
-        cur := (d + tmpl.start_time);
-        while cur + make_interval(mins => tmpl.slot_minutes) <= (d + tmpl.end_time) loop
+        -- Interpret template wall-clock times in the clinic timezone, so "09:00"
+        -- means 9 AM in Toronto, not 9 AM UTC.
+        cur     := (d + tmpl.start_time) at time zone tz;
+        day_end := (d + tmpl.end_time)   at time zone tz;
+        while cur + make_interval(mins => tmpl.slot_minutes) <= day_end loop
           insert into public.slots (provider_id, location_id, appointment_type_id, start_at, end_at, status)
           values (p_provider, loc, tmpl.appointment_type_id, cur,
                   cur + make_interval(mins => tmpl.slot_minutes), 'open')
