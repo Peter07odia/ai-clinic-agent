@@ -1,0 +1,42 @@
+import { NextResponse } from "next/server"
+import { getServiceClient } from "@/lib/supabase/service"
+import { bookingRequestSchema } from "@/lib/booking/schemas"
+import { encryptHealthCard } from "@/lib/booking/crypto"
+
+export async function POST(req: Request) {
+  const body = await req.json().catch(() => null)
+  const parsed = bookingRequestSchema.safeParse(body)
+  if (!parsed.success) {
+    return NextResponse.json({ error: "validation", details: parsed.error.flatten() }, { status: 400 })
+  }
+  const r = parsed.data
+  const sb = getServiceClient()
+
+  // 1. patient (insert; health card encrypted app-side, stored as bytea)
+  const { data: patient, error: pErr } = await sb.from("patients").insert({
+    full_name: r.fullName,
+    dob: r.dob,
+    phone: r.phone,
+    email: r.email || null,
+    address: r.address || null,
+    // bytea over PostgREST: hex string with the `\x` prefix Postgres decodes.
+    health_card_enc: "\\x" + encryptHealthCard(r.healthCard).toString("hex"),
+  }).select("id").single()
+  if (pErr || !patient) return NextResponse.json({ error: "patient_failed" }, { status: 500 })
+
+  // 2. booking on the held slot (atomic; flips slot -> booked, booking -> pending)
+  const { data: bookingId, error: bErr } = await sb.rpc("create_booking", {
+    p_slot: r.slotId,
+    p_patient: patient.id,
+    p_type: r.appointmentTypeId,
+    p_reason: r.reason || null,
+    p_consent: new Date().toISOString(),
+  })
+  if (bErr) {
+    const msg = bErr.message.includes("slot_unavailable") ? "slot_unavailable" : "booking_failed"
+    return NextResponse.json({ error: msg }, { status: 409 })
+  }
+
+  // Email notifications are wired in a later phase.
+  return NextResponse.json({ bookingId, status: "pending" }, { status: 201 })
+}
