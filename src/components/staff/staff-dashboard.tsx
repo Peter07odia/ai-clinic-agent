@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import {
+  CalendarClock,
   CalendarDays,
   Check,
   ClipboardList,
@@ -23,6 +24,24 @@ import type { RequestRow, TodayRow } from "@/lib/booking/staff-queries"
 interface StaffDashboardProps {
   requests: RequestRow[]
   today: TodayRow[]
+  upcoming: TodayRow[]
+}
+
+// Groups time-sorted rows into { "Tomorrow, Jun 19": [rows], ... } day buckets.
+function groupByDay(rows: TodayRow[]): { label: string; rows: TodayRow[] }[] {
+  const buckets = new Map<string, TodayRow[]>()
+  for (const r of rows) {
+    const d = new Date(r.when)
+    const key = d.toLocaleDateString("en-CA", {
+      weekday: "long",
+      month: "short",
+      day: "numeric",
+    })
+    const arr = buckets.get(key) ?? []
+    arr.push(r)
+    buckets.set(key, arr)
+  }
+  return Array.from(buckets, ([label, rows]) => ({ label, rows }))
 }
 
 function fmt(iso: string) {
@@ -35,7 +54,7 @@ function fmt(iso: string) {
   })
 }
 
-export function StaffDashboard({ requests, today }: StaffDashboardProps) {
+export function StaffDashboard({ requests, today, upcoming }: StaffDashboardProps) {
   const router = useRouter()
   const [busy, setBusy] = useState<string | null>(null)
 
@@ -92,6 +111,14 @@ export function StaffDashboard({ requests, today }: StaffDashboardProps) {
           </TabsTrigger>
           <TabsTrigger value="today">
             <CalendarDays /> Today
+          </TabsTrigger>
+          <TabsTrigger value="upcoming">
+            <CalendarClock /> Upcoming
+            {upcoming.length > 0 && (
+              <Badge variant="secondary" className="ml-1">
+                {upcoming.length}
+              </Badge>
+            )}
           </TabsTrigger>
           <TabsTrigger value="availability">
             <Settings /> Availability
@@ -214,6 +241,39 @@ export function StaffDashboard({ requests, today }: StaffDashboardProps) {
                   )}
                 </div>
               </Card>
+            ))
+          )}
+        </TabsContent>
+
+        {/* UPCOMING */}
+        <TabsContent value="upcoming" className="space-y-5 pt-4">
+          {upcoming.length === 0 ? (
+            <Card className="p-10 text-center text-sm text-muted-foreground">
+              No upcoming confirmed appointments in the next 30 days.
+            </Card>
+          ) : (
+            groupByDay(upcoming).map((group) => (
+              <div key={group.label} className="space-y-2.5">
+                <p className="text-sm font-semibold text-foreground">{group.label}</p>
+                {group.rows.map((a) => (
+                  <Card key={a.bookingId} className="flex flex-wrap items-center gap-4 p-4">
+                    <span className="w-20 font-serif text-base font-semibold text-primary">
+                      {a.when
+                        ? new Date(a.when).toLocaleTimeString("en-CA", {
+                            hour: "numeric",
+                            minute: "2-digit",
+                          })
+                        : "—"}
+                    </span>
+                    <div>
+                      <p className="font-medium text-foreground">{a.patientName}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {a.appointmentType} · {a.providerName}
+                      </p>
+                    </div>
+                  </Card>
+                ))}
+              </div>
             ))
           )}
         </TabsContent>

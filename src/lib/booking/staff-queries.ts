@@ -151,3 +151,55 @@ export async function getTodayAppointments(): Promise<TodayRow[]> {
     .filter((r) => r.when) // drop rows whose slot fell outside today
     .sort((a, b) => a.when.localeCompare(b.when))
 }
+
+// Confirmed appointments from now through the next `days` days (excludes today,
+// which has its own tab). Returned flat + time-sorted; the UI groups by day.
+export async function getUpcomingAppointments(days = 30): Promise<TodayRow[]> {
+  const profile = await getStaffProfile()
+  if (!profile) throw new Error("not_staff")
+
+  const start = new Date()
+  start.setHours(0, 0, 0, 0)
+  start.setDate(start.getDate() + 1) // from tomorrow
+  const end = new Date(start)
+  end.setDate(end.getDate() + days)
+
+  const sb = getServiceClient()
+  let q = sb
+    .from("bookings")
+    .select(
+      `id, status,
+       slot:slots!bookings_slot_id_fkey(start_at),
+       patient:patients(full_name),
+       provider:providers(name),
+       appointment_type:appointment_types(name)`
+    )
+    .eq("status", "confirmed")
+    .gte("slot.start_at", start.toISOString())
+    .lt("slot.start_at", end.toISOString())
+
+  if (profile.role !== "admin" && profile.locationId) {
+    q = q.eq("location_id", profile.locationId)
+  }
+
+  const { data, error } = await q
+  if (error) throw error
+
+  return (data ?? [])
+    .map((b) => {
+      const slot = b.slot as unknown as { start_at: string } | null
+      const patient = b.patient as unknown as { full_name: string } | null
+      const provider = b.provider as unknown as { name: string } | null
+      const type = b.appointment_type as unknown as { name: string } | null
+      return {
+        bookingId: b.id,
+        patientName: patient?.full_name ?? "—",
+        when: slot?.start_at ?? "",
+        providerName: provider?.name ?? "—",
+        appointmentType: type?.name ?? "—",
+        status: b.status,
+      }
+    })
+    .filter((r) => r.when)
+    .sort((a, b) => a.when.localeCompare(b.when))
+}
