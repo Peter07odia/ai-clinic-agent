@@ -19,7 +19,23 @@ function CallbackInner() {
 
     async function run() {
       const code = params.get("code")
+      const tokenHash = params.get("token_hash")
+      const type = params.get("type")
       const hash = typeof window !== "undefined" ? window.location.hash : ""
+
+      // token_hash flow (device-independent — no browser verifier needed).
+      // This is what Supabase magic links use when the email template sends
+      // token_hash. Works even if the link is opened on a different device.
+      if (tokenHash && type) {
+        const { error } = await sb.auth.verifyOtp({
+          token_hash: tokenHash,
+          type: type as "magiclink" | "email" | "recovery" | "invite" | "signup",
+        })
+        if (!error) {
+          window.location.replace(next)
+          return
+        }
+      }
 
       // Implicit flow: tokens in the URL hash.
       if (hash.includes("access_token")) {
@@ -35,7 +51,7 @@ function CallbackInner() {
         }
       }
 
-      // PKCE flow: ?code=...
+      // PKCE flow: ?code=... (same-browser; verifier in localStorage).
       if (code) {
         const { error } = await sb.auth.exchangeCodeForSession(code)
         if (!error) {
