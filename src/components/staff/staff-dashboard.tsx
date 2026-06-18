@@ -5,7 +5,6 @@ import { useState } from "react"
 import {
   CalendarClock,
   CalendarDays,
-  CalendarRange,
   Check,
   ClipboardList,
   Clock3,
@@ -25,8 +24,7 @@ import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { AvailabilityEditor } from "./availability-editor"
-import { DayView } from "./day-view"
-import type { ManagedProvider, RequestRow, TodayRow } from "@/lib/booking/staff-queries"
+import type { RequestRow, TodayRow } from "@/lib/booking/staff-queries"
 import { cn } from "@/lib/utils"
 import {
   formatAppointmentDateTime,
@@ -39,7 +37,6 @@ interface StaffDashboardProps {
   requests: RequestRow[]
   today: TodayRow[]
   upcoming: TodayRow[]
-  providers: ManagedProvider[]
 }
 
 interface MetricProps {
@@ -298,7 +295,7 @@ function AppointmentRow({
   )
 }
 
-export function StaffDashboard({ requests, today, upcoming, providers }: StaffDashboardProps) {
+export function StaffDashboard({ requests, today, upcoming }: StaffDashboardProps) {
   const router = useRouter()
   const [busy, setBusy] = useState<string | null>(null)
   const nextAppointment = today[0] ?? upcoming[0]
@@ -377,7 +374,7 @@ export function StaffDashboard({ requests, today, upcoming, providers }: StaffDa
       </div>
 
       <Tabs defaultValue="requests" className="gap-4">
-        <TabsList className="grid w-full grid-cols-2 gap-1 rounded-xl bg-muted/70 p-1 group-data-horizontal/tabs:h-auto sm:grid-cols-3 lg:grid-cols-5">
+        <TabsList className="grid w-full grid-cols-2 gap-1 rounded-xl bg-muted/70 p-1 group-data-horizontal/tabs:h-auto sm:grid-cols-4">
           <TabsTrigger
             value="requests"
             className="h-auto min-h-10 justify-center px-2 py-2 text-xs sm:justify-start sm:px-3 sm:text-sm"
@@ -394,12 +391,6 @@ export function StaffDashboard({ requests, today, upcoming, providers }: StaffDa
             className="h-auto min-h-10 justify-center px-2 py-2 text-xs sm:justify-start sm:px-3 sm:text-sm"
           >
             <CalendarDays /> Today
-          </TabsTrigger>
-          <TabsTrigger
-            value="day"
-            className="h-auto min-h-10 justify-center px-2 py-2 text-xs sm:justify-start sm:px-3 sm:text-sm"
-          >
-            <CalendarRange /> Day
           </TabsTrigger>
           <TabsTrigger
             value="upcoming"
@@ -460,19 +451,6 @@ export function StaffDashboard({ requests, today, upcoming, providers }: StaffDa
                 />
               ))}
             </Card>
-          )}
-        </TabsContent>
-
-        {/* DAY — real-time slot management */}
-        <TabsContent value="day">
-          {providers.length === 0 ? (
-            <EmptyState
-              icon={CalendarRange}
-              title="No providers"
-              description="No doctors are available for you to manage."
-            />
-          ) : (
-            <DayView providers={providers} />
           )}
         </TabsContent>
 

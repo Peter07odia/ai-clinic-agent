@@ -3,10 +3,14 @@
 import { useEffect, useMemo, useState } from "react"
 import {
   AlertTriangle,
+  Ban,
   CalendarCheck,
+  ChevronDown,
   Check,
   Copy,
+  Lock,
   Plus,
+  RotateCcw,
   Settings,
   Trash2,
   UserRound,
@@ -17,6 +21,16 @@ import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
+import { cn } from "@/lib/utils"
+import {
+  buildSlotPatchRequests,
+  getSlotDisplayStatus,
+  isSlotManageable,
+  stageSlotToggle,
+  type StaffSlot,
+  type SlotDrafts,
+} from "@/lib/booking/slot-actions"
+import { formatAppointmentTime } from "@/lib/booking/dashboard-display"
 
 interface Provider {
   id: string
@@ -54,6 +68,7 @@ const TIME_OPTIONS = (() => {
   return out
 })()
 const SLOT_LENGTHS = [10, 15, 20, 30, 45, 60]
+const CLINIC_TIME_ZONE = "America/Toronto"
 
 function defaultWeek(): DayRow[] {
   // Mon–Fri open 09:00–16:00, 30-min slots; weekends off.
@@ -81,6 +96,46 @@ function slotsFor(row: DayRow) {
   return mins > 0 ? Math.floor(mins / row.slotMinutes) : 0
 }
 
+function todayKey() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: CLINIC_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date())
+}
+
+function nextDateForWeekday(weekday: number) {
+  const [year, month, day] = todayKey().split("-").map(Number)
+  const date = new Date(year, month - 1, day, 12)
+  const daysAhead = (weekday - date.getDay() + 7) % 7
+  date.setDate(date.getDate() + daysAhead)
+  return new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date)
+}
+
+function slotTimeKey(iso: string) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: CLINIC_TIME_ZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(new Date(iso))
+  const hour = parts.find((part) => part.type === "hour")?.value ?? "00"
+  const minute = parts.find((part) => part.type === "minute")?.value ?? "00"
+  return `${hour}:${minute}`
+}
+
+function slotsForRowWindow(slots: StaffSlot[], row: DayRow) {
+  return slots.filter((slot) => {
+    const time = slotTimeKey(slot.startAt)
+    return time >= row.start && time < row.end
+  })
+}
+
 export function AvailabilityEditor() {
   const [providers, setProviders] = useState<Provider[]>([])
   const [types, setTypes] = useState<AppointmentType[]>([])
@@ -91,6 +146,11 @@ export function AvailabilityEditor() {
   const [saving, setSaving] = useState(false)
   const [copying, setCopying] = useState(false)
   const [lastSaved, setLastSaved] = useState<{ openSlots: number; openDays: number } | null>(null)
+  const [expandedWeekday, setExpandedWeekday] = useState<number | null>(null)
+  const [daySlots, setDaySlots] = useState<Record<number, StaffSlot[]>>({})
+  const [slotDrafts, setSlotDrafts] = useState<Record<number, SlotDrafts>>({})
+  const [slotLoading, setSlotLoading] = useState<number | null>(null)
+  const [slotSaving, setSlotSaving] = useState<number | null>(null)
 
   // Load providers + types once.
   useEffect(() => {
@@ -113,6 +173,9 @@ export function AvailabilityEditor() {
   useEffect(() => {
     if (!providerId) return
     let active = true
+    setExpandedWeekday(null)
+    setDaySlots({})
+    setSlotDrafts({})
     fetch(`/api/staff/availability?provider=${providerId}`)
       .then((r) => r.json())
       .then((data: { templates: TemplateRow[]; exceptions: ExceptionApiRow[] }) => {
@@ -151,6 +214,8 @@ export function AvailabilityEditor() {
   function update(weekday: number, patch: Partial<DayRow>) {
     setWeek((w) => w.map((d) => (d.weekday === weekday ? { ...d, ...patch } : d)))
     setLastSaved(null) // unsaved changes invalidate the confirmation
+    setSlotDrafts((current) => ({ ...current, [weekday]: {} }))
+    if (patch.on === false) setExpandedWeekday((current) => (current === weekday ? null : current))
   }
 
   // Plain-English summary of what patients will be able to book.
@@ -223,6 +288,88 @@ export function AvailabilityEditor() {
     }
   }
 
+  async function loadSlotsForRow(row: DayRow) {
+    if (!providerId || !row.on) return
+
+    setSlotLoading(row.weekday)
+    try {
+      const date = nextDateForWeekday(row.weekday)
+      const res = await fetch(`/api/staff/slots?provider=${providerId}&date=${date}`)
+      const data = (await res.json().catch(() => ({}))) as { slots?: StaffSlot[] }
+
+      if (!res.ok) {
+        setDaySlots((current) => ({ ...current, [row.weekday]: [] }))
+        toast.error("Could not load slots for this day.")
+        return
+      }
+
+      setDaySlots((current) => ({ ...current, [row.weekday]: data.slots ?? [] }))
+      setSlotDrafts((current) => ({ ...current, [row.weekday]: {} }))
+    } catch {
+      setDaySlots((current) => ({ ...current, [row.weekday]: [] }))
+      toast.error("Could not load slots for this day.")
+    } finally {
+      setSlotLoading((current) => (current === row.weekday ? null : current))
+    }
+  }
+
+  function toggleSlotDrawer(row: DayRow) {
+    if (!row.on) return
+
+    if (expandedWeekday === row.weekday) {
+      setExpandedWeekday(null)
+      setSlotDrafts((current) => ({ ...current, [row.weekday]: {} }))
+      return
+    }
+
+    setExpandedWeekday(row.weekday)
+    void loadSlotsForRow(row)
+  }
+
+  function toggleInlineSlot(row: DayRow, slot: StaffSlot) {
+    setSlotDrafts((current) => ({
+      ...current,
+      [row.weekday]: stageSlotToggle(current[row.weekday] ?? {}, slot),
+    }))
+  }
+
+  async function patchSlots(action: "block" | "unblock", slotIds: string[]) {
+    return fetch("/api/staff/slots", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action, slotIds }),
+    })
+  }
+
+  async function saveInlineSlotChanges(row: DayRow) {
+    const slots = slotsForRowWindow(daySlots[row.weekday] ?? [], row)
+    const drafts = slotDrafts[row.weekday] ?? {}
+    const changes = buildSlotPatchRequests(slots, drafts)
+    const total = changes.block.length + changes.unblock.length
+    if (total === 0) return
+
+    setSlotSaving(row.weekday)
+    const requests: Promise<Response>[] = []
+    if (changes.block.length) requests.push(patchSlots("block", changes.block))
+    if (changes.unblock.length) requests.push(patchSlots("unblock", changes.unblock))
+
+    try {
+      const results = await Promise.all(requests)
+
+      if (results.some((result) => !result.ok)) {
+        toast.error("Could not save slot changes. Try again.")
+        return
+      }
+
+      toast.success(`Saved ${total} slot change${total === 1 ? "" : "s"}`)
+      await loadSlotsForRow(row)
+    } catch {
+      toast.error("Could not save slot changes. Try again.")
+    } finally {
+      setSlotSaving((current) => (current === row.weekday ? null : current))
+    }
+  }
+
   if (loading) {
     return (
       <Card className="p-8 text-center text-sm text-muted-foreground">
@@ -268,6 +415,9 @@ export function AvailabilityEditor() {
                 onClick={() => {
                   setProviderId(p.id)
                   setLastSaved(null) // switching doctors clears the previous confirmation
+                  setExpandedWeekday(null)
+                  setDaySlots({})
+                  setSlotDrafts({})
                 }}
                 className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
                   providerId === p.id
@@ -301,68 +451,111 @@ export function AvailabilityEditor() {
       )}
 
       <Card className="divide-y divide-border overflow-hidden p-0">
-        {week.map((row) => (
-          <div
-            key={row.weekday}
-            className={`grid gap-3 px-4 py-3 sm:grid-cols-[9rem_1fr] sm:items-center ${row.on ? "" : "bg-muted/40"}`}
-          >
-            <button
-              type="button"
-              onClick={() => update(row.weekday, { on: !row.on })}
-              className="flex items-center gap-3 text-left"
-              aria-pressed={row.on}
-            >
-              <span
-                className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${row.on ? "bg-primary" : "bg-muted-foreground/30"}`}
-              >
-                <span
-                  className={`absolute top-0.5 size-4 rounded-full bg-white shadow transition-all ${row.on ? "left-4" : "left-0.5"}`}
-                />
-              </span>
-              <span className={`text-sm font-medium ${row.on ? "text-foreground" : "text-muted-foreground"}`}>
-                {row.label}
-              </span>
-            </button>
+        {week.map((row) => {
+          const expanded = expandedWeekday === row.weekday
+          const rowSlots = slotsForRowWindow(daySlots[row.weekday] ?? [], row)
+          const rowDrafts = slotDrafts[row.weekday] ?? {}
+          const pendingCount = Object.keys(rowDrafts).length
 
-            {row.on ? (
-              <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <TimeSelect
-                  value={row.start}
-                  onChange={(v) => update(row.weekday, { start: v })}
-                  options={TIME_OPTIONS}
-                  ariaLabel={`${row.label} start time`}
-                />
-                <span className="text-sm text-muted-foreground">to</span>
-                <TimeSelect
-                  value={row.end}
-                  onChange={(v) => update(row.weekday, { end: v })}
-                  options={TIME_OPTIONS.filter((t) => t > row.start)}
-                  ariaLabel={`${row.label} end time`}
-                />
-                <span className="text-sm text-muted-foreground">slots</span>
-                <select
-                  value={row.slotMinutes}
-                  onChange={(e) => update(row.weekday, { slotMinutes: Number(e.target.value) })}
-                  aria-label={`${row.label} slot length`}
-                  className="h-8 rounded-md border border-border bg-card px-2 text-sm"
+          return (
+            <div
+              key={row.weekday}
+              className={cn("divide-y divide-border", !row.on && "bg-muted/40")}
+            >
+              <div className="grid gap-3 px-4 py-3 sm:grid-cols-[9rem_1fr] sm:items-center">
+                <button
+                  type="button"
+                  onClick={() => update(row.weekday, { on: !row.on })}
+                  className="flex items-center gap-3 text-left"
+                  aria-pressed={row.on}
                 >
-                  {SLOT_LENGTHS.map((s) => (
-                    <option key={s} value={s}>
-                      {s} min
-                    </option>
-                  ))}
-                </select>
-                <Badge variant="secondary" className="ml-auto">
-                  {slotsFor(row)} slots
-                </Badge>
+                  <span
+                    className={cn(
+                      "relative h-5 w-9 shrink-0 rounded-full transition-colors",
+                      row.on ? "bg-primary" : "bg-muted-foreground/30"
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "absolute top-0.5 size-4 rounded-full bg-white shadow transition-all",
+                        row.on ? "left-4" : "left-0.5"
+                      )}
+                    />
+                  </span>
+                  <span className={cn("text-sm font-medium", row.on ? "text-foreground" : "text-muted-foreground")}>
+                    {row.label}
+                  </span>
+                </button>
+
+                {row.on ? (
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    <TimeSelect
+                      value={row.start}
+                      onChange={(v) => update(row.weekday, { start: v })}
+                      options={TIME_OPTIONS}
+                      ariaLabel={`${row.label} start time`}
+                    />
+                    <span className="text-sm text-muted-foreground">to</span>
+                    <TimeSelect
+                      value={row.end}
+                      onChange={(v) => update(row.weekday, { end: v })}
+                      options={TIME_OPTIONS.filter((t) => t > row.start)}
+                      ariaLabel={`${row.label} end time`}
+                    />
+                    <span className="text-sm text-muted-foreground">slots</span>
+                    <select
+                      value={row.slotMinutes}
+                      onChange={(e) => update(row.weekday, { slotMinutes: Number(e.target.value) })}
+                      aria-label={`${row.label} slot length`}
+                      className="h-8 rounded-md border border-border bg-card px-2 text-sm"
+                    >
+                      {SLOT_LENGTHS.map((s) => (
+                        <option key={s} value={s}>
+                          {s} min
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => toggleSlotDrawer(row)}
+                      className={cn(
+                        "ml-auto inline-flex h-7 items-center gap-1.5 rounded-full bg-secondary px-2.5 text-xs font-medium text-secondary-foreground transition-colors",
+                        "hover:bg-secondary/85 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                      )}
+                      aria-expanded={expanded}
+                      aria-controls={`weekday-slots-${row.weekday}`}
+                    >
+                      {slotsFor(row)} slots
+                      <ChevronDown
+                        className={cn("size-3.5 transition-transform", expanded && "rotate-180")}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+                ) : (
+                  <span className="flex-1 text-sm text-muted-foreground">
+                    Closed — tap the toggle to open this day
+                  </span>
+                )}
               </div>
-            ) : (
-              <span className="flex-1 text-sm text-muted-foreground">
-                Closed — tap the toggle to open this day
-              </span>
-            )}
-          </div>
-        ))}
+
+              {expanded && row.on && (
+                <InlineSlotDrawer
+                  id={`weekday-slots-${row.weekday}`}
+                  row={row}
+                  date={nextDateForWeekday(row.weekday)}
+                  slots={rowSlots}
+                  drafts={rowDrafts}
+                  loading={slotLoading === row.weekday}
+                  saving={slotSaving === row.weekday}
+                  pendingCount={pendingCount}
+                  onToggle={(slot) => toggleInlineSlot(row, slot)}
+                  onSave={() => void saveInlineSlotChanges(row)}
+                />
+              )}
+            </div>
+          )
+        })}
       </Card>
 
       <div className="flex items-center justify-between">
@@ -492,5 +685,157 @@ function TimeSelect({
         </option>
       ))}
     </select>
+  )
+}
+
+function InlineSlotDrawer({
+  id,
+  row,
+  date,
+  slots,
+  drafts,
+  loading,
+  saving,
+  pendingCount,
+  onToggle,
+  onSave,
+}: {
+  id: string
+  row: DayRow
+  date: string
+  slots: StaffSlot[]
+  drafts: SlotDrafts
+  loading: boolean
+  saving: boolean
+  pendingCount: number
+  onToggle: (slot: StaffSlot) => void
+  onSave: () => void
+}) {
+  const counts = slots.reduce(
+    (acc, slot) => {
+      const status = getSlotDisplayStatus(slot, drafts)
+      if (status === "open") acc.open += 1
+      else if (status === "blocked") acc.blocked += 1
+      else acc.taken += 1
+      return acc
+    },
+    { open: 0, blocked: 0, taken: 0 }
+  )
+
+  return (
+    <div id={id} className="bg-muted/20 px-4 py-3">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="text-xs text-muted-foreground">
+          {row.label} {date} · {fmtTime(row.start)} to {fmtTime(row.end)}
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Badge variant="outline" className="bg-background">
+            {counts.open} open
+          </Badge>
+          <Badge variant="outline" className="bg-background">
+            {counts.blocked} blocked
+          </Badge>
+          {counts.taken > 0 && (
+            <Badge variant="outline" className="bg-background">
+              {counts.taken} booked
+            </Badge>
+          )}
+          {pendingCount > 0 && (
+            <Badge variant="secondary">
+              {pendingCount} unsaved
+            </Badge>
+          )}
+          <Button
+            size="sm"
+            onClick={onSave}
+            disabled={saving || pendingCount === 0}
+            className="ml-1"
+          >
+            <Check className="size-3.5" />
+            {saving ? "Saving" : "Save"}
+          </Button>
+        </div>
+      </div>
+
+      {loading ? (
+        <p className="py-3 text-sm text-muted-foreground">Loading slots…</p>
+      ) : slots.length === 0 ? (
+        <p className="py-3 text-sm text-muted-foreground">
+          No saved slots for this day yet. Save the weekly schedule first.
+        </p>
+      ) : (
+        <div className="-mx-1 touch-pan-x overflow-x-auto overscroll-x-contain px-1 pb-1 [scrollbar-width:thin]">
+          <div className="flex min-w-max snap-x gap-2">
+            {slots.map((slot) => (
+              <InlineSlotPill
+                key={slot.id}
+                slot={slot}
+                drafts={drafts}
+                saving={saving}
+                onClick={() => onToggle(slot)}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function InlineSlotPill({
+  slot,
+  drafts,
+  saving,
+  onClick,
+}: {
+  slot: StaffSlot
+  drafts: SlotDrafts
+  saving: boolean
+  onClick: () => void
+}) {
+  const displayStatus = getSlotDisplayStatus(slot, drafts)
+  const draft = drafts[slot.id]
+  const manageable = isSlotManageable(slot)
+  const booked = slot.status === "booked" || slot.status === "held"
+
+  let label = "Open"
+  let Icon = Check
+  if (booked) {
+    label = slot.patientName ?? (slot.status === "held" ? "Held" : "Booked")
+    Icon = Lock
+  } else if (draft === "blocked") {
+    label = "Will block"
+    Icon = Ban
+  } else if (draft === "open") {
+    label = "Will reopen"
+    Icon = RotateCcw
+  } else if (displayStatus === "blocked") {
+    label = "Blocked"
+    Icon = Ban
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={saving || !manageable}
+      className={cn(
+        "min-w-[5.75rem] snap-start rounded-md border px-2.5 py-2 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        booked && "cursor-not-allowed border-border bg-muted/50 text-muted-foreground",
+        !booked && displayStatus === "open" && "border-border bg-background text-foreground hover:border-primary/50 hover:bg-primary/5",
+        !booked && displayStatus === "blocked" && "border-border bg-muted text-muted-foreground hover:border-primary/40",
+        draft === "blocked" && "border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/15",
+        draft === "open" && "border-primary/40 bg-primary/10 text-primary hover:bg-primary/15"
+      )}
+      aria-label={`${formatAppointmentTime(slot.startAt)} ${label}`}
+    >
+      <span className="block font-semibold tabular-nums">
+        {formatAppointmentTime(slot.startAt)}
+      </span>
+      <span className="mt-1 flex max-w-[7rem] items-center gap-1 truncate">
+        <Icon className="size-3 shrink-0" aria-hidden="true" />
+        <span className="truncate">{label}</span>
+      </span>
+    </button>
   )
 }

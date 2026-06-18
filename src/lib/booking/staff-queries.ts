@@ -3,25 +3,6 @@ import { getServiceClient } from "@/lib/supabase/service"
 import { decryptHealthCard } from "@/lib/booking/crypto"
 import { getStaffProfile } from "@/lib/booking/staff"
 
-export interface ManagedProvider {
-  id: string
-  name: string
-}
-
-// Providers the signed-in staff member may manage (admin = all, else own location).
-export async function getManagedProviders(): Promise<ManagedProvider[]> {
-  const profile = await getStaffProfile()
-  if (!profile) return []
-  const sb = getServiceClient()
-  let q = sb.from("providers").select("id, name").eq("active", true).order("name")
-  if (profile.role !== "admin" && profile.locationId) {
-    q = q.eq("location_id", profile.locationId)
-  }
-  const { data, error } = await q
-  if (error) return []
-  return (data ?? []) as ManagedProvider[]
-}
-
 export interface RequestRow {
   bookingId: string
   patientName: string

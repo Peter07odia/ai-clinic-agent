@@ -153,8 +153,8 @@ export function LocationTeamSection() {
         onValueChange={setActiveRoleTab}
         className="gap-8"
       >
-        <div className="overflow-x-auto pb-2">
-          <TabsList className="h-auto min-w-max justify-start rounded-2xl border border-border/70 bg-white/85 p-1.5 shadow-[0_18px_48px_-34px_rgba(28,46,74,0.45)] sm:min-w-0">
+        <div className="flex justify-center overflow-x-auto pb-2">
+          <TabsList className="h-auto min-w-max justify-center rounded-2xl border border-border/70 bg-white/85 p-1.5 shadow-[0_18px_48px_-34px_rgba(28,46,74,0.45)] sm:min-w-0">
             {activeTeam.sections.map((section) => (
               <TabsTrigger
                 key={`${activeTeam.locationSlug}-${section.title}`}
