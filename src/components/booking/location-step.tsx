@@ -1,38 +1,38 @@
 "use client"
 
-import { MapPin, Phone } from "lucide-react"
+import { ArrowRight, MapPin, Phone } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { LOCATIONS } from "@/lib/constants"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import type { BookingLocation } from "./types"
 
 interface LocationStepProps {
-  selectedLocation: string
-  onSelect: (locationId: string) => void
+  locations: BookingLocation[]
+  selectedLocationId: string | null
+  onSelect: (location: BookingLocation) => void
 }
 
-export function LocationStep({ selectedLocation, onSelect }: LocationStepProps) {
-  const bookableLocations = LOCATIONS.filter((location) => !location.isComingSoon)
-
+export function LocationStep({
+  locations,
+  selectedLocationId,
+  onSelect,
+}: LocationStepProps) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-foreground">
-          Choose a Location
-        </h2>
+        <h2 className="text-lg font-semibold text-foreground">Book your visit</h2>
         <p className="text-sm text-muted-foreground">
-          Select the clinic location most convenient for you.
+          Choose the Peterborough clinic you&apos;d like to visit.
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {bookableLocations.map((location) => {
-          const isSelected = selectedLocation === location.id
-
+      <div className="grid gap-4 sm:grid-cols-2">
+        {locations.map((location) => {
+          const isSelected = selectedLocationId === location.id
           return (
             <button
               key={location.id}
               type="button"
-              onClick={() => onSelect(location.id)}
+              onClick={() => onSelect(location)}
               className="text-left"
               aria-pressed={isSelected}
             >
@@ -51,18 +51,23 @@ export function LocationStep({ selectedLocation, onSelect }: LocationStepProps) 
                       )}
                       aria-hidden="true"
                     />
-                    {location.shortName}
+                    {location.name}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
                   <p className="text-sm text-muted-foreground">
                     {location.address}
                     <br />
-                    {location.city}, {location.province} {location.postalCode}
+                    {location.city}, {location.province}
                   </p>
-                  <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                    <Phone className="size-3.5 shrink-0" aria-hidden="true" />
-                    {location.phone}
+                  {location.phone && (
+                    <p className="flex items-center gap-1.5 text-sm text-primary">
+                      <Phone className="size-3.5 shrink-0" aria-hidden="true" />
+                      {location.phone}
+                    </p>
+                  )}
+                  <p className="flex items-center justify-end pt-1 text-primary">
+                    <ArrowRight className="size-4" aria-hidden="true" />
                   </p>
                 </CardContent>
               </Card>
