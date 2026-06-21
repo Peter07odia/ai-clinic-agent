@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation"
-import { CalendarCheck, LogOut } from "lucide-react"
+import Image from "next/image"
+import { LogOut } from "lucide-react"
 import { getStaffProfile } from "@/lib/booking/staff"
 
 // Server-side role gate. The proxy already redirects anonymous users to login;
@@ -21,9 +22,14 @@ export default async function StaffLayout({
       <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-              <CalendarCheck className="size-5" aria-hidden="true" />
-            </span>
+            <Image
+              src="/images/branding/vvm-logo.png"
+              alt="Valley View Medical Centre"
+              width={368}
+              height={369}
+              className="h-9 w-auto shrink-0"
+              priority
+            />
             <div className="min-w-0">
               <p className="truncate text-base font-semibold text-secondary">
                 Valley View Medical

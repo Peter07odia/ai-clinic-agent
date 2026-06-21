@@ -83,6 +83,18 @@ export function TimeSlotStep({
     return map
   }, [slots])
 
+  // When slots load, default to the first day that actually has availability,
+  // so the picker never opens on a closed day (e.g. today is a weekend).
+  const firstOpenIdx = useMemo(() => {
+    const idx = days.findIndex((d) => (slotsByDay.get(dayKey(d)) ?? []).length > 0)
+    return idx === -1 ? 0 : idx
+  }, [days, slotsByDay])
+
+  useEffect(() => {
+    if (!loading) setDayIdx(firstOpenIdx)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, firstOpenIdx])
+
   const selectedDay = days[dayIdx]
   const daySlots = slotsByDay.get(dayKey(selectedDay)) ?? []
 
@@ -100,28 +112,31 @@ export function TimeSlotStep({
         {days.map((d, i) => {
           const count = (slotsByDay.get(dayKey(d)) ?? []).length
           const isSel = i === dayIdx
-          const disabled = count === 0
+          const closed = count === 0
           return (
             <button
               key={i}
               type="button"
-              disabled={disabled}
               onClick={() => setDayIdx(i)}
               aria-pressed={isSel}
               className={cn(
                 "flex min-w-16 shrink-0 flex-col items-center rounded-xl border px-2 py-2.5 transition-all",
                 isSel
                   ? "border-primary bg-primary text-primary-foreground"
-                  : disabled
-                    ? "border-border bg-muted text-muted-foreground/60"
+                  : closed
+                    ? "border-border bg-muted text-muted-foreground/70"
                     : "border-border hover:border-primary/50"
               )}
             >
               <span className="text-xs opacity-80">{DAY_NAMES[d.getDay()]}</span>
               <span className="text-lg font-semibold">{d.getDate()}</span>
-              <span className="text-[0.65rem] opacity-70">
-                {MONTHS[d.getMonth()]}
-              </span>
+              {closed ? (
+                <span className="text-[0.6rem] font-medium uppercase tracking-wide opacity-80">
+                  Closed
+                </span>
+              ) : (
+                <span className="text-[0.65rem] opacity-70">{MONTHS[d.getMonth()]}</span>
+              )}
             </button>
           )
         })}
@@ -132,7 +147,7 @@ export function TimeSlotStep({
         <p className="text-sm text-muted-foreground">Loading availability…</p>
       ) : daySlots.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border bg-muted/40 px-4 py-6 text-center text-sm text-muted-foreground">
-          No availability this day — try another date.
+          The clinic is closed on this day. Please choose another date.
         </div>
       ) : (
         <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Stethoscope } from "lucide-react"
+import Image from "next/image"
 import { getSupabaseBrowserClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -39,9 +39,14 @@ export default function StaffLoginPage() {
     <div className="flex min-h-dvh items-center justify-center bg-muted/30 px-4">
       <Card className="w-full max-w-sm space-y-6 p-7">
         <div className="flex flex-col items-center text-center">
-          <span className="flex size-11 items-center justify-center rounded-xl bg-primary">
-            <Stethoscope className="size-6 text-primary-foreground" aria-hidden="true" />
-          </span>
+          <Image
+            src="/images/branding/vvm-logo.png"
+            alt="Valley View Medical Centre"
+            width={368}
+            height={369}
+            className="h-14 w-auto"
+            priority
+          />
           <h1 className="mt-3 text-xl font-semibold text-foreground">Staff sign in</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             We&apos;ll email you a secure sign-in link.
