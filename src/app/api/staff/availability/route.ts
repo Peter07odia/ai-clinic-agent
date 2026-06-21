@@ -86,8 +86,15 @@ export async function POST(req: Request) {
     await sb.from("availability_exceptions").insert(exRows)
   }
 
-  // Regenerate the rolling 60-day window. Existing open slots are kept
-  // (generate_slots is idempotent); booked/held slots are never touched.
+  // Remove OPEN slots that no longer match the (new) templates — e.g. a day or
+  // time the staff just turned off. Booked/held slots are never touched.
+  const { error: pruneErr } = await sb.rpc("prune_orphan_slots", {
+    p_provider: providerId,
+  })
+  if (pruneErr) return NextResponse.json({ error: "prune_failed" }, { status: 500 })
+
+  // Regenerate the rolling 60-day window for the (new) active templates.
+  // generate_slots is idempotent, so existing matching slots are kept.
   const today = new Date()
   const toDate = new Date(today)
   toDate.setDate(toDate.getDate() + 60)
