@@ -301,6 +301,70 @@ function ArrivedButton({
   )
 }
 
+// Cancel a confirmed/arrived appointment — requires a reason. The patient is
+// emailed and the slot is released back to open (handled server-side).
+function CancelButton({
+  disabled,
+  onConfirm,
+}: {
+  disabled: boolean
+  onConfirm: (reason: string) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const [reason, setReason] = useState("")
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={disabled}
+          className="text-destructive hover:text-destructive"
+        >
+          Cancel
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-72 space-y-3">
+        <div>
+          <p className="text-sm font-medium text-foreground">Cancel appointment</p>
+          <p className="text-xs text-muted-foreground">
+            The patient is emailed and the time is freed up. Please give a reason.
+          </p>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="cancel-reason" className="text-xs">
+            Reason
+          </Label>
+          <Input
+            id="cancel-reason"
+            placeholder="e.g. Doctor unavailable"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+          />
+        </div>
+        <div className="flex gap-2">
+          <Button size="sm" variant="outline" className="flex-1" onClick={() => setOpen(false)}>
+            Keep it
+          </Button>
+          <Button
+            size="sm"
+            className="flex-1 bg-destructive text-white hover:bg-destructive/90"
+            disabled={!reason.trim()}
+            onClick={() => {
+              onConfirm(reason.trim())
+              setOpen(false)
+              setReason("")
+            }}
+          >
+            Cancel appt
+          </Button>
+        </div>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
 function AppointmentRow({
   appointment,
   busy,
@@ -311,8 +375,8 @@ function AppointmentRow({
   busy: string | null
   onSetState?: (
     id: string,
-    state: "arrived" | "no_show" | "completed",
-    arrivedAt?: string
+    state: "arrived" | "no_show" | "completed" | "cancelled",
+    opts?: { arrivedAt?: string; cancelReason?: string }
   ) => void
   actions?: boolean
 }) {
@@ -339,7 +403,7 @@ function AppointmentRow({
             <ArrivedButton
               disabled={isBusy}
               slotTime={appointment.when}
-              onConfirm={(at) => onSetState(appointment.bookingId, "arrived", at)}
+              onConfirm={(at) => onSetState(appointment.bookingId, "arrived", { arrivedAt: at })}
             />
             <Button
               size="sm"
@@ -350,6 +414,10 @@ function AppointmentRow({
             >
               No-show
             </Button>
+            <CancelButton
+              disabled={isBusy}
+              onConfirm={(reason) => onSetState(appointment.bookingId, "cancelled", { cancelReason: reason })}
+            />
           </>
         ) : actions && appointment.status === "arrived" && onSetState ? (
           <>
@@ -366,6 +434,10 @@ function AppointmentRow({
             >
               Complete
             </Button>
+            <CancelButton
+              disabled={isBusy}
+              onConfirm={(reason) => onSetState(appointment.bookingId, "cancelled", { cancelReason: reason })}
+            />
           </>
         ) : (
           <StatusBadge status={appointment.status} />
@@ -381,7 +453,11 @@ function PatientSearch({
   onSetState,
 }: {
   busy: string | null
-  onSetState: (id: string, state: "arrived" | "no_show" | "completed", arrivedAt?: string) => void
+  onSetState: (
+    id: string,
+    state: "arrived" | "no_show" | "completed" | "cancelled",
+    opts?: { arrivedAt?: string; cancelReason?: string }
+  ) => void
 }) {
   const [q, setQ] = useState("")
   const [results, setResults] = useState<TodayRow[]>([])
@@ -472,21 +548,29 @@ export function StaffDashboard({ requests, today, upcoming }: StaffDashboardProp
 
   async function setState(
     id: string,
-    state: "arrived" | "no_show" | "completed",
-    arrivedAt?: string
+    state: "arrived" | "no_show" | "completed" | "cancelled",
+    opts?: { arrivedAt?: string; cancelReason?: string }
   ) {
     setBusy(id)
+    const body: Record<string, string> = { state }
+    if (opts?.arrivedAt) body.arrivedAt = opts.arrivedAt
+    if (opts?.cancelReason) body.cancelReason = opts.cancelReason
     const res = await fetch(`/api/staff/appointments/${id}`, {
       method: "PATCH",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(arrivedAt ? { state, arrivedAt } : { state }),
+      body: JSON.stringify(body),
     })
     setBusy(null)
     if (!res.ok) {
       toast.error("Could not update. Try again.")
       return
     }
-    toast.success(state === "arrived" ? "Marked arrived" : state === "no_show" ? "Marked no-show" : "Completed")
+    const msg =
+      state === "arrived" ? "Marked arrived"
+      : state === "no_show" ? "Marked no-show"
+      : state === "cancelled" ? "Appointment cancelled — patient notified"
+      : "Completed"
+    toast.success(msg)
     router.refresh()
   }
 

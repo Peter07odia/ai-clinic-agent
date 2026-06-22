@@ -44,7 +44,9 @@ export const staffDecisionSchema = z.object({
 })
 
 export const apptStateSchema = z.object({
-  state: z.enum(["arrived", "no_show", "completed"]),
+  state: z.enum(["arrived", "no_show", "completed", "cancelled"]),
   // Optional arrival time when marking arrived; defaults to now if omitted.
   arrivedAt: z.string().datetime().optional(),
+  // Required when cancelling a confirmed/arrived appointment.
+  cancelReason: z.string().trim().min(1).max(500).optional(),
 })
