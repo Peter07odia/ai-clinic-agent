@@ -72,14 +72,14 @@ export function HeroSection() {
               size="lg"
               className="min-h-13 flex-1 basis-[10rem] rounded-full border-white/28 bg-white/10 px-4 text-sm text-white backdrop-blur-sm hover:bg-white/16 hover:text-white sm:flex-none sm:basis-auto sm:px-6 sm:text-base"
             >
-              <Link href="/locations">
+              <a href="#locations">
                 <MapPin
                   className="size-4"
                   aria-hidden="true"
                   data-icon="inline-start"
                 />
-                Find a Location
-              </Link>
+                Choose Location
+              </a>
             </Button>
           </div>
 

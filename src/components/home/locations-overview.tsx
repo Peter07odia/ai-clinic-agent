@@ -12,6 +12,7 @@ import {
 import { cn } from "@/lib/utils"
 import { SectionHeading } from "@/components/shared/section-heading"
 import { Button } from "@/components/ui/button"
+import { usePreferredLocation } from "@/components/providers/preferred-location-provider"
 import {
   MapPin,
   Phone,
@@ -20,11 +21,19 @@ import {
   ExternalLink,
   Map,
   Sparkles,
+  CheckCircle2,
 } from "lucide-react"
 
 export function LocationsOverview() {
+  const { preferredLocation, hasHydrated, setPreferredLocation } =
+    usePreferredLocation()
+
   return (
-    <section className="py-16 md:py-24" aria-labelledby="locations-heading">
+    <section
+      id="locations"
+      className="scroll-mt-24 py-16 md:py-24"
+      aria-labelledby="locations-heading"
+    >
       <div className="container mx-auto px-4">
         <SectionHeading
           title="Choose Your Peterborough Clinic"
@@ -39,11 +48,17 @@ export function LocationsOverview() {
             const isComingSoon = location.isComingSoon
             const hoursPublished = hasPublishedHours(location)
             const directionsUrl = getGoogleMapsDirectionsUrl(location)
+            const isPreferred =
+              hasHydrated && preferredLocation?.slug === location.slug
 
             return (
               <div
                 key={location.id}
-                className="group h-full overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-foreground/10 transition-shadow duration-300 hover:shadow-lg"
+                className={cn(
+                  "group h-full overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-foreground/10 transition-shadow duration-300 hover:shadow-lg",
+                  isPreferred &&
+                    "ring-2 ring-primary shadow-lg"
+                )}
               >
                 {/* Colored status header bar */}
                 <div
@@ -73,9 +88,17 @@ export function LocationsOverview() {
 
                 {/* Card body */}
                 <div className="flex flex-col gap-4 p-5">
-                  <h3 className="text-xl font-semibold text-foreground">
-                    {location.shortName}
-                  </h3>
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="text-xl font-semibold text-foreground">
+                      {location.shortName}
+                    </h3>
+                    {isPreferred ? (
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground">
+                        <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                        Selected
+                      </span>
+                    ) : null}
+                  </div>
 
                   <div className="flex flex-col gap-3 text-sm text-muted-foreground">
                     {/* Address */}
@@ -128,8 +151,32 @@ export function LocationsOverview() {
                     ) : null}
                   </div>
 
+                  {/* Select-as-preferred action */}
+                  {!isComingSoon ? (
+                    <Button
+                      type="button"
+                      variant={isPreferred ? "default" : "secondary"}
+                      size="sm"
+                      className="mt-auto w-full"
+                      aria-pressed={isPreferred}
+                      onClick={() => setPreferredLocation(location.slug)}
+                    >
+                      {isPreferred ? (
+                        <>
+                          <CheckCircle2 className="size-4" aria-hidden="true" />
+                          Your clinic
+                        </>
+                      ) : (
+                        <>
+                          <MapPin className="size-4" aria-hidden="true" />
+                          Set as my clinic
+                        </>
+                      )}
+                    </Button>
+                  ) : null}
+
                   {/* Action buttons */}
-                  <div className="mt-auto flex gap-3 pt-2">
+                  <div className="flex gap-3 pt-2">
                     {isComingSoon ? (
                       <Button disabled size="sm" className="w-full">
                         Booking Opens Soon
