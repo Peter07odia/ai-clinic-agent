@@ -279,7 +279,7 @@ export default function ClinicPoliciesPage() {
                       key={location.id}
                       className="rounded-[24px] border border-white/12 bg-white/8 px-5 py-5 backdrop-blur-sm"
                     >
-                      <h3 className="text-xl font-semibold">{location.shortName}</h3>
+                      <h3 className="text-xl font-semibold">{location.name}</h3>
                       <div className="mt-4 space-y-2 text-sm text-primary-foreground/85">
                         <p className="flex items-start gap-2">
                           <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />

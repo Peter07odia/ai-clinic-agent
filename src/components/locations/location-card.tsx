@@ -78,7 +78,7 @@ export function LocationCard({ location, waitMinutes }: LocationCardProps) {
       {/* Card body */}
       <div className="flex flex-col gap-4 p-5">
         <h3 className="text-xl font-semibold text-foreground">
-          {location.shortName}
+          {location.name}
         </h3>
 
         <div className="flex flex-col gap-3 text-sm text-muted-foreground">

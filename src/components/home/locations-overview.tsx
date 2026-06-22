@@ -90,7 +90,7 @@ export function LocationsOverview() {
                 <div className="flex flex-col gap-4 p-5">
                   <div className="flex items-start justify-between gap-3">
                     <h3 className="text-xl font-semibold text-foreground">
-                      {location.shortName}
+                      {location.name}
                     </h3>
                     {isPreferred ? (
                       <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground">

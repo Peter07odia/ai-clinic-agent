@@ -98,7 +98,7 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
             {preferredLocation ? (
               <div className="rounded-2xl border border-primary/10 bg-primary/5 p-4 text-sm text-muted-foreground">
                 <p className="font-semibold text-foreground">
-                  {preferredLocation.shortName}
+                  {preferredLocation.name}
                 </p>
                 <p className="mt-2 flex items-start gap-2">
                   <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />

@@ -100,7 +100,7 @@ export function ContactForm() {
                   value={location.slug}
                   disabled={location.isComingSoon}
                 >
-                  {location.shortName} &mdash;{" "}
+                  {location.name} &mdash;{" "}
                   {location.isComingSoon ? "Coming soon" : location.address}
                 </SelectItem>
               ))}

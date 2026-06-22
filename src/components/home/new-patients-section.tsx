@@ -73,7 +73,7 @@ export function NewPatientsSection() {
                     }
                     aria-hidden="true"
                   />
-                  {location.shortName}
+                  {location.name}
                   {location.isComingSoon ? " Coming Soon" : ""}
                 </span>
               ))}
@@ -137,7 +137,7 @@ export function NewPatientsSection() {
                       {preferredLocation ? "Preferred Clinic" : "Featured Location"}
                     </p>
                     <p className="mt-2 text-3xl font-semibold tracking-tight">
-                      {activeLocation.shortName}
+                      {activeLocation.name}
                     </p>
                     <p className="mt-3 flex max-w-md items-start gap-2 text-sm leading-6 text-white/82">
                       <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />

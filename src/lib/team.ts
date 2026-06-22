@@ -67,7 +67,7 @@ export const TEAM_MEMBER_BIOS: TeamMemberBio[] = [
 export const TEAM_LOCATIONS: LocationTeam[] = [
   {
     locationSlug: "lansdowne-mall",
-    locationName: "Lansdowne Mall",
+    locationName: "Valleyview Medical Centre - Lansdowne Mall",
     sections: [
       {
         title: "Doctors",
@@ -91,7 +91,7 @@ export const TEAM_LOCATIONS: LocationTeam[] = [
   },
   {
     locationSlug: "peterborough-pharmacy",
-    locationName: "Peterborough Pharmacy",
+    locationName: "Valleyview Medical Centre - Peterborough Pharmacy",
     sections: [
       {
         title: "Doctors",

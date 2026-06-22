@@ -42,7 +42,7 @@ export default function ContactPage() {
                 <Card key={location.id}>
                   <CardHeader>
                     <CardTitle className="text-lg font-semibold">
-                      {location.shortName}
+                      {location.name}
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-3">

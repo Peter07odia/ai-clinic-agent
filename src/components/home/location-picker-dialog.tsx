@@ -90,7 +90,7 @@ export function LocationPickerDialog() {
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
                     <span className="font-semibold text-foreground">
-                      {location.shortName}
+                      {location.name}
                     </span>
                     {isComingSoon ? (
                       <span className="rounded-full bg-accent-warm/15 px-2 py-0.5 text-xs font-medium text-accent-warm">

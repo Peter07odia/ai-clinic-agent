@@ -116,7 +116,7 @@ export function SiteFooter() {
                       )}
                       <span>
                         <span className="font-medium text-secondary-foreground/90">
-                          {location.shortName}
+                          {location.name}
                         </span>
                         <br />
                         {formatLocationAddress(location)}
