@@ -1,11 +1,12 @@
 import Link from "next/link"
 import { Suspense } from "react"
-import { Calendar, MapPin } from "lucide-react"
+import { Calendar } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   HeroLocationImage,
   StaticHeroImageFallback,
 } from "@/components/home/hero-location-image"
+import { LocationPickerDialog } from "@/components/home/location-picker-dialog"
 
 export function HeroSection() {
   return (
@@ -66,21 +67,7 @@ export function HeroSection() {
                 Book Your Visit
               </Link>
             </Button>
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="min-h-13 flex-1 basis-[10rem] rounded-full border-white/28 bg-white/10 px-4 text-sm text-white backdrop-blur-sm hover:bg-white/16 hover:text-white sm:flex-none sm:basis-auto sm:px-6 sm:text-base"
-            >
-              <a href="#locations">
-                <MapPin
-                  className="size-4"
-                  aria-hidden="true"
-                  data-icon="inline-start"
-                />
-                Choose Location
-              </a>
-            </Button>
+            <LocationPickerDialog />
           </div>
 
         </div>

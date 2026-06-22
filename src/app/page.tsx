@@ -1,7 +1,6 @@
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { HeroSection } from "@/components/home/hero-section"
-import { LocationsOverview } from "@/components/home/locations-overview"
 import { WaitTimeBar } from "@/components/home/wait-time-bar"
 import { NewPatientsSection } from "@/components/home/new-patients-section"
 import { ServicesGrid } from "@/components/home/services-grid"
@@ -14,7 +13,6 @@ export default function HomePage() {
       <SiteHeader />
       <main className="flex-1">
         <HeroSection />
-        <LocationsOverview />
         <WaitTimeBar />
         <NewPatientsSection />
 
