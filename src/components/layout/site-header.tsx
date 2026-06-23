@@ -14,9 +14,6 @@ import {
   ClipboardCheck,
   Syringe,
   FileText,
-  Baby,
-  FlaskConical,
-  Bandage,
   Mail,
   Pill,
   CheckCircle2,
@@ -48,9 +45,6 @@ const SERVICE_ICONS: Record<string, React.ElementType> = {
   "Family Practice": ClipboardCheck,
   "Vaccinations & Immunizations": Syringe,
   "Physicals & Medical Exams": FileText,
-  Pediatrics: Baby,
-  "Lab Work & Diagnostics": FlaskConical,
-  "Minor Procedures": Bandage,
 }
 
 const LOCATION_PROMPT_SESSION_KEY = "vvm-location-prompt-shown-session"

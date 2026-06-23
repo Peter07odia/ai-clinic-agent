@@ -1,9 +1,6 @@
 import type { AppIcon } from "@/components/icons/medical-icons"
 import {
   FamilyPracticeIcon,
-  LabWorkIcon,
-  MinorProceduresIcon,
-  PediatricsIcon,
   PhysicalsIcon,
   VaccinationsIcon,
   WalkInCareIcon,
@@ -165,42 +162,6 @@ export const SERVICES: ServiceItem[] = [
     icon: PhysicalsIcon,
     category: "preventive",
     sortOrder: 4,
-  },
-  {
-    id: "pediatrics",
-    slug: "pediatrics",
-    name: "Pediatrics",
-    shortDescription:
-      "Well-baby visits, childhood illness, growth monitoring, and developmental assessments.",
-    fullDescription:
-      "Our physicians provide compassionate pediatric care from newborn through adolescence. Services include well-baby checks, growth and developmental screening, childhood illness treatment, school and camp physicals, and adolescent health care.",
-    icon: PediatricsIcon,
-    category: "specialized",
-    sortOrder: 5,
-  },
-  {
-    id: "lab-work",
-    slug: "lab-work",
-    name: "Lab Work & Diagnostics",
-    shortDescription:
-      "On-site blood tests, urinalysis, rapid strep and COVID testing.",
-    fullDescription:
-      "Convenient on-site laboratory services including complete blood count (CBC), metabolic panels, thyroid function, cholesterol screening, diabetes testing (HbA1c), urinalysis, rapid strep and COVID tests. Results are shared with your physician electronically.",
-    icon: LabWorkIcon,
-    category: "specialized",
-    sortOrder: 6,
-  },
-  {
-    id: "minor-procedures",
-    slug: "minor-procedures",
-    name: "Minor Procedures",
-    shortDescription:
-      "Wound care, sutures, wart removal, ingrown nails, and abscess drainage.",
-    fullDescription:
-      "Our clinics are equipped for minor outpatient procedures including wound cleaning and suturing, wart and skin tag removal, ingrown toenail treatment, abscess incision and drainage, and ear wax removal. All procedures performed under local anesthesia.",
-    icon: MinorProceduresIcon,
-    category: "specialized",
-    sortOrder: 7,
   },
 ]
 

@@ -3,14 +3,11 @@ import type { LucideIcon } from "lucide-react"
 import {
   ActivitySquare,
   ArrowRight,
-  Baby,
   ClipboardCheck,
   FileText,
-  FlaskConical,
   HeartPulse,
   Stethoscope,
   Users,
-  Bandage,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -42,20 +39,8 @@ const SERVICE_AREAS: ServiceArea[] = [
     icon: FileText,
   },
   {
-    title: "Pediatrics",
-    icon: Baby,
-  },
-  {
     title: "Women's Health",
     icon: ActivitySquare,
-  },
-  {
-    title: "Lab Services",
-    icon: FlaskConical,
-  },
-  {
-    title: "Minor Procedures",
-    icon: Bandage,
   },
 ]
 
@@ -87,8 +72,8 @@ export function ServicesGrid() {
           </h2>
           <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-muted-foreground sm:text-xl">
             ValleyView Medical Centre supports Peterborough families with routine check-ups,
-            walk-in assessments, chronic care support, referrals, pediatrics,
-            lab services, and minor procedures across both clinic locations.
+            walk-in assessments, chronic care support, specialist referrals, and
+            women&apos;s health across both clinic locations.
           </p>
         </div>
 

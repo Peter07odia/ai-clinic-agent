@@ -7,7 +7,7 @@ import { ServiceCard } from "@/components/services/service-card"
 export const metadata: Metadata = {
   title: "Services",
   description:
-    "Comprehensive medical services including walk-in care, family practice, vaccinations, physicals, pediatrics, lab work, and minor procedures in Peterborough, Ontario.",
+    "Comprehensive medical services including walk-in care, family practice, vaccinations, and physicals in Peterborough, Ontario.",
 }
 
 export default function ServicesPage() {
