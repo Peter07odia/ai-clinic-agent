@@ -1,12 +1,10 @@
-import Link from "next/link"
 import { Suspense } from "react"
-import { Calendar } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import {
   HeroLocationImage,
   StaticHeroImageFallback,
 } from "@/components/home/hero-location-image"
 import { LocationPickerDialog } from "@/components/home/location-picker-dialog"
+import { BookCta } from "@/components/booking/book-cta"
 
 export function HeroSection() {
   return (
@@ -53,20 +51,10 @@ export function HeroSection() {
           </p>
 
           <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
-            <Button
-              asChild
-              size="lg"
+            <BookCta
+              bookingLabel="Book Your Visit"
               className="min-h-13 flex-1 basis-[10rem] rounded-full bg-primary px-4 text-sm text-primary-foreground shadow-[0_22px_48px_-22px_rgba(0,0,0,0.55)] hover:bg-primary/90 sm:flex-none sm:basis-auto sm:px-6 sm:text-base"
-            >
-              <Link href="/book">
-                <Calendar
-                  className="size-4"
-                  aria-hidden="true"
-                  data-icon="inline-start"
-                />
-                Book Your Visit
-              </Link>
-            </Button>
+            />
             <LocationPickerDialog />
           </div>
 

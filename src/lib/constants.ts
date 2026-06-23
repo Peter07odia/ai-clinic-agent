@@ -6,6 +6,21 @@ import {
   WalkInCareIcon,
 } from "@/components/icons/medical-icons"
 
+// ─── Booking Toggle ──────────────────────────────────────────────
+// Online booking is paused for now. While BOOKING_ENABLED is false,
+// every "Book" entry point becomes a "Call to Book" phone action and
+// the /book page shows a call-us notice instead of the booking flow.
+// To re-enable online booking later, flip this to true — no other
+// changes required. The booking flow code is left fully intact.
+export const BOOKING_ENABLED = false
+
+// Phone used by global (non-clinic-specific) "Call to Book" buttons
+// when no preferred clinic is selected. Uses a real clinic line, not
+// the AWS/IVR toll-free number.
+export const DEFAULT_BOOKING_PHONE = "705-813-8007"
+
+export const BOOKING_CTA_LABEL = "Call to Book"
+
 // ─── Location Data ───────────────────────────────────────────────
 
 export interface LocationHours {

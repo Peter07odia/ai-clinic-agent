@@ -1,9 +1,9 @@
 "use client"
 
 import Link from "next/link"
-import { Phone, ChevronRight, Calendar, MapPin, Mail, Pill } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Phone, ChevronRight, MapPin, Mail, Pill } from "lucide-react"
 import { SiteLogo } from "@/components/layout/site-logo"
+import { BookCta } from "@/components/booking/book-cta"
 import {
   Sheet,
   SheetContent,
@@ -127,12 +127,12 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
               </div>
             ) : null}
 
-            <Button asChild size="lg" className="w-full rounded-full">
-              <Link href="/book" onClick={closeNav}>
-                <Calendar className="size-4" aria-hidden="true" />
-                Book Now
-              </Link>
-            </Button>
+            <BookCta
+              bookingLabel="Book Now"
+              size="lg"
+              className="w-full rounded-full"
+              onActivate={closeNav}
+            />
 
             <a
               href={

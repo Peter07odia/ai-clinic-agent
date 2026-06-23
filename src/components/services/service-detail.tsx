@@ -3,8 +3,8 @@ import { ArrowRight } from "lucide-react"
 
 import type { ServiceItem } from "@/lib/constants"
 import { SERVICES } from "@/lib/constants"
-import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
+import { BookCta } from "@/components/booking/book-cta"
 import {
   Card,
   CardContent,
@@ -62,12 +62,7 @@ export function ServiceDetail({ service }: ServiceDetailProps) {
         </p>
       </div>
 
-      <Button asChild size="lg" className="mb-12">
-        <Link href="/book">
-          Book This Service
-          <ArrowRight className="size-4" aria-hidden="true" />
-        </Link>
-      </Button>
+      <BookCta bookingLabel="Book This Service" size="lg" className="mb-12" />
 
       {relatedServices.length > 0 && (
         <section aria-labelledby="related-services-heading">

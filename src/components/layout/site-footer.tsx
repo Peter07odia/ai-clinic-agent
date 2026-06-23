@@ -6,6 +6,9 @@ import {
   getGoogleMapsDirectionsUrl,
   LOCATIONS,
   SOCIAL_LINKS,
+  BOOKING_ENABLED,
+  BOOKING_CTA_LABEL,
+  DEFAULT_BOOKING_PHONE,
 } from "@/lib/constants"
 import { SiteLogo } from "@/components/layout/site-logo"
 
@@ -15,7 +18,12 @@ const QUICK_LINKS = [
   { label: "Locations", href: "/locations" },
   { label: "Our Team", href: "/team" },
   { label: "Contact", href: "/contact" },
-  { label: "Book Appointment", href: "/book" },
+  BOOKING_ENABLED
+    ? { label: "Book Appointment", href: "/book" }
+    : {
+        label: BOOKING_CTA_LABEL,
+        href: `tel:${DEFAULT_BOOKING_PHONE.replace(/[^0-9]/g, "")}`,
+      },
 ]
 
 export function SiteFooter() {

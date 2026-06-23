@@ -7,7 +7,6 @@ import {
   ChevronDown,
   Phone,
   MapPin,
-  Calendar,
   Clock,
   Navigation,
   Stethoscope,
@@ -38,6 +37,7 @@ import {
   isLocationOpen,
 } from "@/lib/constants"
 import { MobileNav } from "@/components/layout/mobile-nav"
+import { BookCta } from "@/components/booking/book-cta"
 import { usePreferredLocation } from "@/components/providers/preferred-location-provider"
 
 const SERVICE_ICONS: Record<string, React.ElementType> = {
@@ -624,16 +624,11 @@ export function SiteHeader() {
 
           {/* Right section */}
           <div className="flex items-center gap-3">
-            <Button
-              asChild
+            <BookCta
+              bookingLabel="Book Now"
               size="default"
               className="hidden rounded-full px-5 sm:inline-flex"
-            >
-              <Link href="/book">
-                <Calendar className="size-4" aria-hidden="true" />
-                Book Now
-              </Link>
-            </Button>
+            />
 
             {/* Mobile hamburger */}
             <Button
