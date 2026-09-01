@@ -19,6 +19,7 @@ import {
   Sparkles,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { useScrolled } from "@/hooks/use-scrolled"
 import { Button } from "@/components/ui/button"
 import { SiteLogo } from "@/components/layout/site-logo"
 import {
@@ -56,6 +57,7 @@ export function SiteHeader() {
     null
   )
   const [locationsOpen, setLocationsOpen] = React.useState(false)
+  const scrolled = useScrolled(24)
   const { preferredLocation, hasHydrated, setPreferredLocation } =
     usePreferredLocation()
   const closeTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(
@@ -114,7 +116,14 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full">
+    <header
+      className={cn(
+        "sticky top-0 z-50 w-full border-b transition-[border-color,box-shadow] duration-300 ease-out",
+        scrolled
+          ? "border-black/8 shadow-[0_10px_30px_-18px_rgba(15,23,42,0.35)]"
+          : "border-transparent shadow-none"
+      )}
+    >
       {/* Top Info Bar - hidden on mobile */}
       <div className="hidden bg-secondary text-secondary-foreground md:block">
         <div className="mx-auto flex max-w-7xl items-center px-4 py-1.5 text-xs sm:px-6 lg:px-8">
@@ -419,6 +428,7 @@ export function SiteHeader() {
                                     href={location.bookingUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
+                                    aria-label={`Book at ${location.shortName} through Ocean (opens in a new tab)`}
                                     onClick={(event) => {
                                       event.stopPropagation()
                                       handlePreferredLocationSelect(location.slug)
