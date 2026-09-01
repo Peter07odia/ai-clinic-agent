@@ -425,15 +425,15 @@ export function SiteHeader() {
                                 {location.bookingUrl ? (
                                   <Button asChild size="sm" className="flex-1">
                                     <a
-                                    href={location.bookingUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    aria-label={`Book at ${location.shortName} through Ocean (opens in a new tab)`}
-                                    onClick={(event) => {
-                                      event.stopPropagation()
-                                      handlePreferredLocationSelect(location.slug)
-                                    }}
-                                  >
+                                      href={location.bookingUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      aria-label={`Book at ${location.shortName} through Ocean (opens in a new tab)`}
+                                      onClick={(event) => {
+                                        event.stopPropagation()
+                                        handlePreferredLocationSelect(location.slug)
+                                      }}
+                                    >
                                       Book Here
                                     </a>
                                   </Button>
