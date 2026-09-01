@@ -45,6 +45,20 @@ export default function RootLayout({
       className={`${GeistSans.variable} ${GeistMono.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        {/*
+          Marks the document as JS-capable before first paint, which arms the
+          scroll-reveal hidden state in globals.css. Running it here (rather
+          than in an effect) avoids a flash of visible-then-hidden content.
+          If JS is unavailable the class never lands and all content stays
+          visible — the intended fallback.
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `document.documentElement.classList.add("js-ready")`,
+          }}
+        />
+      </head>
       <body
         className="min-h-dvh flex flex-col antialiased"
         suppressHydrationWarning
