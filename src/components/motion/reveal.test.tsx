@@ -79,7 +79,7 @@ describe("Reveal", () => {
   })
 
   it("stops observing after revealing, so it never re-hides", () => {
-    const { container } = render(
+    const { container, unmount } = render(
       <Reveal>
         <p>Walk-in hours</p>
       </Reveal>
@@ -87,10 +87,33 @@ describe("Reveal", () => {
     const wrapper = container.firstElementChild as Element
 
     triggerIntersection(wrapper, true)
-    expect(unobserve).toHaveBeenCalledWith(wrapper)
+
+    // Revealing flips `revealed`, which the effect depends on, so React
+    // also runs the effect's own cleanup as part of that state change —
+    // that cleanup unobserves once on its own, independent of anything the
+    // observer callback does. If that were the ONLY source of the
+    // unobserve call, this assertion would still pass even if the callback
+    // itself never unobserved on reveal (i.e. even if the "stop observing"
+    // behavior this test is named for were deleted). Requiring at least two
+    // calls at this point proves the callback's own unobserve additionally
+    // fired, on top of the dependency-driven cleanup — while still mounted,
+    // so it cannot be a later unmount call in disguise either.
+    expect(unobserve.mock.calls.length).toBeGreaterThanOrEqual(2)
+    for (const call of unobserve.mock.calls) {
+      expect(call[0]).toBe(wrapper)
+    }
+    const callsAfterReveal = unobserve.mock.calls.length
 
     triggerIntersection(wrapper, false)
     expect(wrapper).toHaveAttribute("data-reveal", "in")
+    // No further unobserve calls from re-triggering: the handler was
+    // already removed and the callback skips non-intersecting entries
+    // regardless, so nothing new should fire here.
+    expect(unobserve.mock.calls.length).toBe(callsAfterReveal)
+
+    act(() => {
+      unmount()
+    })
   })
 
   it("exposes the stagger position as --reveal-index", () => {
