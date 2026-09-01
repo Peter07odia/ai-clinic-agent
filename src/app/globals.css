@@ -107,6 +107,12 @@
 
   --radius: 0.625rem;
 
+  /* Motion tokens — mirrored from src/lib/motion.ts, kept in sync by motion.test.ts */
+  --motion-duration: 400ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-stagger: 60ms;
+  --motion-rise: 20px;
+
   /* Sidebar */
   --sidebar: oklch(0.98 0.002 180);
   --sidebar-foreground: oklch(0.20 0.02 250);
