@@ -5,6 +5,7 @@ import {
 } from "@/components/home/hero-location-image"
 import { LocationPickerDialog } from "@/components/home/location-picker-dialog"
 import { BookCta } from "@/components/booking/book-cta"
+import { Reveal } from "@/components/motion/reveal"
 
 export function HeroSection() {
   return (
@@ -29,34 +30,42 @@ export function HeroSection() {
 
       <div className="container relative mx-auto flex min-h-[calc(100svh-7rem)] max-h-[820px] items-end px-4 pb-10 pt-16 sm:pb-16 sm:pt-24 md:min-h-[640px] md:items-center md:py-20 lg:min-h-[720px]">
         <div className="w-full max-w-[34rem] text-white">
-          <div className="mb-5 flex max-w-full items-start gap-3 text-white/92 sm:mb-8 sm:items-center sm:gap-4">
-            <span className="relative block size-6 shrink-0 rounded-full border-[3px] border-white/92 sm:size-8">
-              <span className="absolute -right-1 -top-1 block size-2.5 rounded-full bg-white sm:size-3" />
-            </span>
-            <p className="min-w-0 max-w-[22rem] text-sm font-medium leading-6 tracking-normal text-white/92 sm:max-w-none sm:text-[1.05rem] md:text-[1.15rem]">
-              Two Peterborough clinics. One coordinated care team.
+          <Reveal index={0}>
+            <div className="mb-5 flex max-w-full items-start gap-3 text-white/92 sm:mb-8 sm:items-center sm:gap-4">
+              <span className="relative block size-6 shrink-0 rounded-full border-[3px] border-white/92 sm:size-8">
+                <span className="absolute -right-1 -top-1 block size-2.5 rounded-full bg-white sm:size-3" />
+              </span>
+              <p className="min-w-0 max-w-[22rem] text-sm font-medium leading-6 tracking-normal text-white/92 sm:max-w-none sm:text-[1.05rem] md:text-[1.15rem]">
+                Two Peterborough clinics. One coordinated care team.
+              </p>
+            </div>
+          </Reveal>
+
+          <Reveal index={1}>
+            <h1
+              id="hero-heading"
+              className="max-w-full text-[clamp(2.35rem,10.8vw,4rem)] font-semibold uppercase leading-[0.96] tracking-normal text-white sm:text-[clamp(3.2rem,10vw,6.2rem)] sm:leading-[0.92]"
+            >
+              <span className="block">Valleyview</span>
+              <span className="block">Medical Centre</span>
+            </h1>
+          </Reveal>
+
+          <Reveal index={2}>
+            <p className="mt-5 max-w-[22rem] text-[clamp(1.15rem,5.8vw,1.65rem)] font-medium leading-tight tracking-normal text-white/92 sm:mt-7 sm:max-w-none sm:text-[clamp(1.5rem,4.2vw,2.45rem)]">
+              Peterborough family practice and walk-in care.
             </p>
-          </div>
+          </Reveal>
 
-          <h1
-            id="hero-heading"
-            className="max-w-full text-[clamp(2.35rem,10.8vw,4rem)] font-semibold uppercase leading-[0.96] tracking-normal text-white sm:text-[clamp(3.2rem,10vw,6.2rem)] sm:leading-[0.92]"
-          >
-            <span className="block">Valleyview</span>
-            <span className="block">Medical Centre</span>
-          </h1>
-
-          <p className="mt-5 max-w-[22rem] text-[clamp(1.15rem,5.8vw,1.65rem)] font-medium leading-tight tracking-normal text-white/92 sm:mt-7 sm:max-w-none sm:text-[clamp(1.5rem,4.2vw,2.45rem)]">
-            Peterborough family practice and walk-in care.
-          </p>
-
-          <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
-            <BookCta
-              bookingLabel="Book Your Visit"
-              className="min-h-13 flex-1 basis-[10rem] rounded-full bg-primary px-4 text-sm text-primary-foreground shadow-[0_22px_48px_-22px_rgba(0,0,0,0.55)] hover:bg-primary/90 sm:flex-none sm:basis-auto sm:px-6 sm:text-base"
-            />
-            <LocationPickerDialog />
-          </div>
+          <Reveal index={3}>
+            <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
+              <BookCta
+                bookingLabel="Book Your Visit"
+                className="min-h-13 flex-1 basis-[10rem] rounded-full bg-primary px-4 text-sm text-primary-foreground shadow-[0_22px_48px_-22px_rgba(0,0,0,0.55)] hover:bg-primary/90 sm:flex-none sm:basis-auto sm:px-6 sm:text-base"
+              />
+              <LocationPickerDialog />
+            </div>
+          </Reveal>
 
         </div>
       </div>

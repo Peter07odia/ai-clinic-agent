@@ -1,5 +1,7 @@
 import Image from "next/image"
 
+import { RevealGroup } from "@/components/motion/reveal-group"
+
 const WHY_CHOOSE_SECTIONS = [
   {
     title: "Comprehensive & Personalized Healthcare",
@@ -99,7 +101,7 @@ export function CtaBanner() {
             </p>
           </div>
 
-          <div className="mt-10 space-y-8 md:space-y-10">
+          <RevealGroup className="mt-10 space-y-8 md:space-y-10">
             {WHY_CHOOSE_SECTIONS.map((section, index) => (
               <article key={section.title}>
                 <h3 className="text-[1.55rem] font-semibold tracking-tight text-secondary md:text-[1.75rem]">
@@ -122,7 +124,7 @@ export function CtaBanner() {
                 ) : null}
               </article>
             ))}
-          </div>
+          </RevealGroup>
         </div>
       </div>
     </section>

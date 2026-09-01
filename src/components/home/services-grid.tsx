@@ -11,6 +11,7 @@ import {
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { RevealGroup } from "@/components/motion/reveal-group"
 
 interface ServiceArea {
   title: string
@@ -77,24 +78,29 @@ export function ServicesGrid() {
           </p>
         </div>
 
-        <ul className="mx-auto mt-14 grid max-w-5xl grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <RevealGroup
+          as="ul"
+          itemAs="li"
+          className="mx-auto mt-14 grid max-w-5xl grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {SERVICE_AREAS.map(({ title, icon: Icon }) => (
-            <li key={title}>
-              <article className="group flex min-h-full flex-col items-center rounded-[30px] border border-white/80 bg-white px-6 py-8 text-center shadow-[0_24px_60px_-32px_rgba(28,46,74,0.35)] ring-1 ring-black/4 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_26px_70px_-32px_rgba(28,46,74,0.4)]">
-                <div className="flex h-32 w-32 items-center justify-center rounded-full bg-[#F6D8D3] shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]">
-                  <Icon
-                    className="size-14 text-secondary"
-                    strokeWidth={2.2}
-                    aria-hidden="true"
-                  />
-                </div>
-                <h3 className="mt-7 max-w-[12ch] text-balance text-2xl font-semibold tracking-tight text-primary underline decoration-primary/45 underline-offset-6">
-                  {title}
-                </h3>
-              </article>
-            </li>
+            <article
+              key={title}
+              className="group flex min-h-full flex-col items-center rounded-[30px] border border-white/80 bg-white px-6 py-8 text-center shadow-[0_24px_60px_-32px_rgba(28,46,74,0.35)] ring-1 ring-black/4 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_26px_70px_-32px_rgba(28,46,74,0.4)]"
+            >
+              <div className="flex h-32 w-32 items-center justify-center rounded-full bg-[#F6D8D3] shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]">
+                <Icon
+                  className="size-14 text-secondary"
+                  strokeWidth={2.2}
+                  aria-hidden="true"
+                />
+              </div>
+              <h3 className="mt-7 max-w-[12ch] text-balance text-2xl font-semibold tracking-tight text-primary underline decoration-primary/45 underline-offset-6">
+                {title}
+              </h3>
+            </article>
           ))}
-        </ul>
+        </RevealGroup>
 
         <div className="mt-12 flex justify-center">
           <Button

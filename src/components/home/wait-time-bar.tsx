@@ -1,5 +1,7 @@
 import Image from "next/image"
 
+import { RevealGroup } from "@/components/motion/reveal-group"
+
 const CARE_HIGHLIGHTS = [
   {
     title: "Experienced Physicians",
@@ -55,7 +57,7 @@ export function WaitTimeBar() {
           </p>
         </div>
 
-        <div className="mx-auto mt-14 grid max-w-6xl grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
+        <RevealGroup className="mx-auto mt-14 grid max-w-6xl grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
           {CARE_HIGHLIGHTS.map((highlight) => {
             return (
               <article
@@ -81,7 +83,7 @@ export function WaitTimeBar() {
               </article>
             )
           })}
-        </div>
+        </RevealGroup>
       </div>
     </section>
   )

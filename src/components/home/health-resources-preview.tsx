@@ -3,6 +3,7 @@ import Link from "next/link"
 import { BLOG_POSTS } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 import { SectionHeading } from "@/components/shared/section-heading"
+import { RevealGroup } from "@/components/motion/reveal-group"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import type { AppIcon } from "@/components/icons/medical-icons"
@@ -46,7 +47,7 @@ export function HealthResourcesPreview() {
           subtitle="Stay informed with our latest articles"
         />
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <RevealGroup className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {BLOG_POSTS.map((post) => {
             const style = CATEGORY_STYLES[post.category] ?? DEFAULT_STYLE
             const IconComponent = style.icon
@@ -55,7 +56,7 @@ export function HealthResourcesPreview() {
               <Link
                 key={post.slug}
                 href={`/blog/${post.slug}`}
-                className="group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="group h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 <article className="flex h-full flex-col overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
                   <div className="relative h-48 overflow-hidden bg-muted">
@@ -129,7 +130,7 @@ export function HealthResourcesPreview() {
               </Link>
             )
           })}
-        </div>
+        </RevealGroup>
 
         <div className="mt-12 flex justify-center">
           <Button asChild variant="outline" size="lg">

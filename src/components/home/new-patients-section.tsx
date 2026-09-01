@@ -7,6 +7,7 @@ import { ArrowRight, PhoneCall, MapPin } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { LOCATIONS } from "@/lib/constants"
 import { usePreferredLocation } from "@/components/providers/preferred-location-provider"
+import { Reveal } from "@/components/motion/reveal"
 
 const LOCATION_IMAGE_BLUR =
   "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOCIgaGVpZ2h0PSI4IiB2aWV3Qm94PSIwIDAgOCA4IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNkZWU4ZTQiLz48L3N2Zz4="
@@ -36,7 +37,7 @@ export function NewPatientsSection() {
 
       <div className="container relative mx-auto px-4">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)] lg:items-start">
-          <div className="max-w-3xl">
+          <Reveal index={0} className="max-w-3xl">
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-primary/70">
               Accepting New Patients in Peterborough
             </p>
@@ -110,59 +111,61 @@ export function NewPatientsSection() {
                 </a>
               </Button>
             </div>
-          </div>
+          </Reveal>
 
-          <Link
-            href={`/locations/${activeLocation.slug}`}
-            className="group relative block overflow-hidden rounded-[32px] border border-white/75 bg-white/90 shadow-[0_28px_70px_-36px_rgba(28,46,74,0.34)] ring-1 ring-black/5"
-          >
-            <div className="relative min-h-[420px] sm:min-h-[520px]">
-              <Image
-                src={activeLocationImage}
-                alt={`${activeLocation.shortName} Valleyview Medical Centre location`}
-                fill
-                placeholder="blur"
-                blurDataURL={LOCATION_IMAGE_BLUR}
-                sizes="(max-width: 1024px) 100vw, 520px"
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <div
-                className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,18,31,0.08)_0%,rgba(9,18,31,0.16)_34%,rgba(9,18,31,0.84)_100%)]"
-                aria-hidden="true"
-              />
-              <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-7">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/72">
-                      {preferredLocation ? "Preferred Clinic" : "Featured Location"}
-                    </p>
-                    <p className="mt-2 text-3xl font-semibold tracking-tight">
-                      {activeLocation.name}
-                    </p>
-                    <p className="mt-3 flex max-w-md items-start gap-2 text-sm leading-6 text-white/82">
-                      <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                      <span>
-                        {activeLocation.address}, {activeLocation.city},{" "}
-                        {activeLocation.province} {activeLocation.postalCode}
+          <Reveal index={1}>
+            <Link
+              href={`/locations/${activeLocation.slug}`}
+              className="group relative block overflow-hidden rounded-[32px] border border-white/75 bg-white/90 shadow-[0_28px_70px_-36px_rgba(28,46,74,0.34)] ring-1 ring-black/5"
+            >
+              <div className="relative min-h-[420px] sm:min-h-[520px]">
+                <Image
+                  src={activeLocationImage}
+                  alt={`${activeLocation.shortName} Valleyview Medical Centre location`}
+                  fill
+                  placeholder="blur"
+                  blurDataURL={LOCATION_IMAGE_BLUR}
+                  sizes="(max-width: 1024px) 100vw, 520px"
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div
+                  className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,18,31,0.08)_0%,rgba(9,18,31,0.16)_34%,rgba(9,18,31,0.84)_100%)]"
+                  aria-hidden="true"
+                />
+                <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-7">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/72">
+                        {preferredLocation ? "Preferred Clinic" : "Featured Location"}
+                      </p>
+                      <p className="mt-2 text-3xl font-semibold tracking-tight">
+                        {activeLocation.name}
+                      </p>
+                      <p className="mt-3 flex max-w-md items-start gap-2 text-sm leading-6 text-white/82">
+                        <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                        <span>
+                          {activeLocation.address}, {activeLocation.city},{" "}
+                          {activeLocation.province} {activeLocation.postalCode}
+                        </span>
+                      </p>
+                    </div>
+                    {preferredLocation ? (
+                      <span className="rounded-full bg-primary px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary-foreground">
+                        Selected
                       </span>
-                    </p>
+                    ) : null}
                   </div>
-                  {preferredLocation ? (
-                    <span className="rounded-full bg-primary px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary-foreground">
-                      Selected
-                    </span>
-                  ) : null}
+                  <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white">
+                    View location details
+                    <ArrowRight
+                      className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </span>
                 </div>
-                <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white">
-                  View location details
-                  <ArrowRight
-                    className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </span>
               </div>
-            </div>
-          </Link>
+            </Link>
+          </Reveal>
         </div>
       </div>
     </section>
