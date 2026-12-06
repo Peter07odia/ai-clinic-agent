@@ -207,6 +207,7 @@ export function LocationsOverview() {
                               href={location.bookingUrl}
                               target="_blank"
                               rel="noopener noreferrer"
+                              aria-label={`Book at ${location.shortName} through Ocean (opens in a new tab)`}
                             >
                               Book Here
                             </a>

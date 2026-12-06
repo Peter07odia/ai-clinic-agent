@@ -5,6 +5,7 @@ import { WaitTimeBar } from "@/components/home/wait-time-bar"
 import { NewPatientsSection } from "@/components/home/new-patients-section"
 import { ServicesGrid } from "@/components/home/services-grid"
 import { CtaBanner } from "@/components/home/cta-banner"
+import { TeamPreview } from "@/components/home/team-preview"
 import { HealthResourcesPreview } from "@/components/home/health-resources-preview"
 
 export default function HomePage() {
@@ -18,6 +19,7 @@ export default function HomePage() {
 
         <ServicesGrid />
         <CtaBanner />
+        <TeamPreview />
         <HealthResourcesPreview />
       </main>
       <SiteFooter />

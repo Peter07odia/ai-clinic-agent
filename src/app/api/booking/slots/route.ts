@@ -1,10 +1,18 @@
 import { NextResponse } from "next/server"
+import {
+  LEGACY_BOOKING_API_ENABLED,
+  legacyBookingUnavailableResponse,
+} from "@/lib/booking/legacy-api"
 import { getOpenSlots } from "@/lib/booking/queries"
 
 // GET /api/booking/slots?location=<uuid>&from=<iso>&to=<iso>&provider=<uuid|any>
 // Returns open slots for the picker. Reads via the anon server client (RLS
 // only exposes open slots), so no service role is involved here.
 export async function GET(req: Request) {
+  if (!LEGACY_BOOKING_API_ENABLED) {
+    return legacyBookingUnavailableResponse()
+  }
+
   const url = new URL(req.url)
   const locationId = url.searchParams.get("location")
   const from = url.searchParams.get("from")

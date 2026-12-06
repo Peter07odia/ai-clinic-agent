@@ -1,0 +1,177 @@
+[build]
+  command = "npm run build -- --webpack"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# SEO launch 2026-11-02: permanent redirects for public marketing pages.
+# Keep APIs, auth callbacks, assets and legacy registration reports on this site.
+
+[[redirects]]
+from = "/locations/lansdowne-mall"
+to = "https://valleyviewmedical.ca/locations/peterborough-lansdowne-mall"
+status = 301
+force = true
+
+[[redirects]]
+from = "/locations/peterborough-pharmacy"
+to = "https://valleyviewmedical.ca/locations/peterborough-pharmacy"
+status = 301
+force = true
+
+[[redirects]]
+from = "/services/walk-in-care"
+to = "https://valleyviewmedical.ca/services"
+status = 301
+force = true
+
+[[redirects]]
+from = "/services/family-practice"
+to = "https://valleyviewmedical.ca/services/family-medicine"
+status = 301
+force = true
+
+[[redirects]]
+from = "/services/vaccinations"
+to = "https://valleyviewmedical.ca/services/vaccinations-immunizations"
+status = 301
+force = true
+
+[[redirects]]
+from = "/services/physicals"
+to = "https://valleyviewmedical.ca/services/physicals-forms-exams"
+status = 301
+force = true
+
+[[redirects]]
+from = "/privacy"
+to = "https://valleyviewmedical.ca/privacy-policy"
+status = 301
+force = true
+
+[[redirects]]
+from = "/terms"
+to = "https://valleyviewmedical.ca/terms-of-service"
+status = 301
+force = true
+
+[[redirects]]
+from = "/"
+to = "https://valleyviewmedical.ca/locations/peterborough-lansdowne-mall"
+status = 301
+force = true
+
+[[redirects]]
+from = "/locations"
+to = "https://valleyviewmedical.ca/locations/peterborough-lansdowne-mall"
+status = 301
+force = true
+
+[[redirects]]
+from = "/about"
+to = "https://valleyviewmedical.ca/about"
+status = 301
+force = true
+
+[[redirects]]
+from = "/blog"
+to = "https://valleyviewmedical.ca/blog"
+status = 301
+force = true
+
+[[redirects]]
+from = "/book"
+to = "https://valleyviewmedical.ca/book"
+status = 301
+force = true
+
+[[redirects]]
+from = "/clinic-policies"
+to = "https://valleyviewmedical.ca/clinic-policies"
+status = 301
+force = true
+
+[[redirects]]
+from = "/contact"
+to = "https://valleyviewmedical.ca/contact"
+status = 301
+force = true
+
+[[redirects]]
+from = "/faq"
+to = "https://valleyviewmedical.ca/faq"
+status = 301
+force = true
+
+[[redirects]]
+from = "/services"
+to = "https://valleyviewmedical.ca/services"
+status = 301
+force = true
+
+[[redirects]]
+from = "/team"
+to = "https://valleyviewmedical.ca/team"
+status = 301
+force = true
+
+[[redirects]]
+from = "/careers"
+to = "https://valleyviewmedical.ca/careers"
+status = 301
+force = true
+
+[[redirects]]
+from = "/privacy-policy"
+to = "https://valleyviewmedical.ca/privacy-policy"
+status = 301
+force = true
+
+[[redirects]]
+from = "/terms-of-service"
+to = "https://valleyviewmedical.ca/terms-of-service"
+status = 301
+force = true
+
+[[redirects]]
+from = "/accessibility"
+to = "https://valleyviewmedical.ca/accessibility"
+status = 301
+force = true
+
+[[redirects]]
+from = "/new-patient-form"
+to = "https://valleyviewmedical.ca/new-patient-form"
+status = 301
+force = true
+
+[[redirects]]
+from = "/robots.txt"
+to = "https://valleyviewmedical.ca/robots.txt"
+status = 301
+force = true
+
+[[redirects]]
+from = "/sitemap.xml"
+to = "https://valleyviewmedical.ca/sitemap.xml"
+status = 301
+force = true
+
+[[redirects]]
+from = "/staff/*"
+to = "https://valleyviewmedical.ca/staff/:splat"
+status = 301
+force = true
+
+[[redirects]]
+from = "/services/*"
+to = "https://valleyviewmedical.ca/services/:splat"
+status = 301
+force = true
+
+[[redirects]]
+from = "/blog/*"
+to = "https://valleyviewmedical.ca/blog"
+status = 301
+force = true

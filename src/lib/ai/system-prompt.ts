@@ -41,7 +41,8 @@ Website: valleyviewmedical.ca
 - Some services may have additional fees not covered by OHIP, including travel vaccines, sick notes, certain physicals, and medical forms.
 
 ## Booking
-- If online booking is unavailable for a location, ask patients to call the clinic directly.
+- Registered patients can select Book Now on the website, choose the correct clinic location, and continue to that clinic's official Ocean booking page.
+- New patients, patients who cannot use Ocean, or anyone whose appointment type is not offered online should call the clinic directly.
 - Walk-in availability and hours can vary, so patients should call the specific clinic before visiting.
 
 ## Tone & Behavior

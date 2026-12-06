@@ -3,24 +3,28 @@ import { Phone, MapPin } from "lucide-react"
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { BookingFlow } from "@/components/booking/booking-flow"
+import { OceanBookingLocations } from "@/components/booking/ocean-booking-locations"
 import { Button } from "@/components/ui/button"
 import { getActiveLocations } from "@/lib/booking/queries"
 import { BOOKING_ENABLED, LOCATIONS } from "@/lib/constants"
 import type { BookingLocation } from "@/components/booking/types"
 
+const LOCAL_DEMO_BOOKING_ENABLED =
+  process.env.NODE_ENV === "development" &&
+  process.env.LOCAL_DEMO_BOOKING_ENABLED === "true"
+
 export const metadata = {
   title: BOOKING_ENABLED ? "Book an appointment" : "Call to book an appointment",
-  description: BOOKING_ENABLED
-    ? "Request an appointment at a Valley View Medical Centre clinic in Peterborough. Choose a clinic, visit type, and time — staff confirm your booking."
+  description: LOCAL_DEMO_BOOKING_ENABLED
+    ? "Request a demonstration appointment at a Valley View Medical Centre clinic in Peterborough."
+    : BOOKING_ENABLED
+    ? "Choose a Valley View Medical Centre location in Peterborough and continue to its official Ocean online booking page."
     : "Call your Valley View Medical Centre clinic in Peterborough to book an appointment.",
 }
 
 // Only the two Peterborough booking clinics participate in online booking.
 const BOOKING_SLUGS = ["lansdowne-mall", "peterborough-pharmacy"]
 
-// Online booking is paused. This view replaces the booking flow with the
-// clinic phone numbers. The booking flow below is left intact — flip
-// BOOKING_ENABLED in constants.ts back to true to restore it.
 function CallToBook() {
   const clinics = LOCATIONS.filter(
     (l) => BOOKING_SLUGS.includes(l.slug) && l.phone
@@ -67,52 +71,56 @@ function CallToBook() {
   )
 }
 
+async function LocalDemoBooking() {
+  const all = await getActiveLocations()
+  const locations: BookingLocation[] = all
+    .filter((location) => BOOKING_SLUGS.includes(location.slug))
+    .map((location) => ({
+      id: location.id,
+      slug: location.slug,
+      name: location.name,
+      address: location.address,
+      city: location.city,
+      province: location.province,
+      phone: location.phone,
+    }))
+
+  return (
+    <>
+      <div className="mb-8 max-w-2xl">
+        <p className="text-sm font-semibold uppercase tracking-[0.22em] text-primary/75">
+          Local Demonstration
+        </p>
+        <h1 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-secondary sm:text-4xl">
+          Request your appointment
+        </h1>
+        <p className="mt-4 text-muted-foreground">
+          Choose a clinic, visit type and time. This local demonstration uses
+          the custom Aiijo booking workflow and does not change the live Ocean
+          booking website.
+        </p>
+      </div>
+
+      <div className="rounded-[28px] border border-primary/12 bg-white/80 p-5 shadow-[0_26px_70px_-48px_rgba(28,46,74,0.48)] ring-1 ring-black/5 sm:p-8">
+        <BookingFlow locations={locations} />
+      </div>
+    </>
+  )
+}
+
 export default async function BookPage() {
-  let bookingFlow: React.ReactNode = null
-
-  if (BOOKING_ENABLED) {
-    const all = await getActiveLocations()
-    const locations: BookingLocation[] = all
-      .filter((l) => BOOKING_SLUGS.includes(l.slug))
-      .map((l) => ({
-        id: l.id,
-        slug: l.slug,
-        name: l.name,
-        address: l.address,
-        city: l.city,
-        province: l.province,
-        phone: l.phone,
-      }))
-
-    bookingFlow = (
-      <>
-        <div className="mb-8 max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.22em] text-primary/75">
-            Online Booking
-          </p>
-          <h1 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-secondary sm:text-4xl">
-            Request your appointment
-          </h1>
-          <p className="mt-4 text-muted-foreground">
-            Pick a clinic, choose a time, and submit your details. Our staff
-            review and confirm every request — this is a PHIPA-aligned process,
-            and your health card is stored encrypted.
-          </p>
-        </div>
-
-        <div className="rounded-[28px] border border-primary/12 bg-white/80 p-5 shadow-[0_26px_70px_-48px_rgba(28,46,74,0.48)] ring-1 ring-black/5 sm:p-8">
-          <BookingFlow locations={locations} />
-        </div>
-      </>
-    )
-  }
-
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />
       <main className="flex-1 bg-[linear-gradient(180deg,#F8FBFA_0%,#FFFFFF_52%,#F6FAF9_100%)]">
         <section className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-          {BOOKING_ENABLED ? bookingFlow : <CallToBook />}
+          {LOCAL_DEMO_BOOKING_ENABLED ? (
+            <LocalDemoBooking />
+          ) : BOOKING_ENABLED ? (
+            <OceanBookingLocations />
+          ) : (
+            <CallToBook />
+          )}
         </section>
       </main>
       <SiteFooter />

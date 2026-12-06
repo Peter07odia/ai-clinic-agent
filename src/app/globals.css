@@ -185,37 +185,3 @@
   }
 }
 
-/*
- * Scroll reveal.
- *
- * The hidden state is scoped behind `.js-ready` (set by a pre-paint inline
- * script in the root layout). Without JavaScript the class never lands, so
- * every `[data-reveal]` element renders visible and static. That matters on a
- * clinic site: phone numbers, addresses, and hours must never depend on JS.
- */
-@layer base {
-  .js-ready [data-reveal] {
-    opacity: 0;
-    transform: translateY(var(--motion-rise));
-    transition:
-      opacity var(--motion-duration) var(--motion-ease),
-      transform var(--motion-duration) var(--motion-ease);
-    transition-delay: calc(var(--reveal-index, 0) * var(--motion-stagger));
-    will-change: opacity, transform;
-  }
-
-  .js-ready [data-reveal="in"] {
-    opacity: 1;
-    transform: none;
-    will-change: auto;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .js-ready [data-reveal],
-    .js-ready [data-reveal="in"] {
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
-  }
-}

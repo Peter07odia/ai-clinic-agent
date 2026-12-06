@@ -1,11 +1,19 @@
 import { NextResponse } from "next/server"
 import { getServiceClient } from "@/lib/supabase/service"
+import {
+  LEGACY_BOOKING_API_ENABLED,
+  legacyBookingUnavailableResponse,
+} from "@/lib/booking/legacy-api"
 import { bookingRequestSchema, splitHealthCard } from "@/lib/booking/schemas"
 import { encryptHealthCard } from "@/lib/booking/crypto"
 import { getBookingEmailData } from "@/lib/booking/staff-queries"
 import { sendBookingEmail } from "@/lib/booking/email"
 
 export async function POST(req: Request) {
+  if (!LEGACY_BOOKING_API_ENABLED) {
+    return legacyBookingUnavailableResponse()
+  }
+
   const body = await req.json().catch(() => null)
   const parsed = bookingRequestSchema.safeParse(body)
   if (!parsed.success) {

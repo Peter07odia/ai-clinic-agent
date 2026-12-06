@@ -1,9 +1,17 @@
 import { NextResponse } from "next/server"
+import {
+  LEGACY_BOOKING_API_ENABLED,
+  legacyBookingUnavailableResponse,
+} from "@/lib/booking/legacy-api"
 import { getProvidersForLocation, getAppointmentTypes } from "@/lib/booking/queries"
 
 // GET /api/booking/reference?location=<uuid>
 // Visit types + providers for the chosen clinic (RLS allows reading active rows).
 export async function GET(req: Request) {
+  if (!LEGACY_BOOKING_API_ENABLED) {
+    return legacyBookingUnavailableResponse()
+  }
+
   const url = new URL(req.url)
   const locationId = url.searchParams.get("location")
   if (!locationId) {

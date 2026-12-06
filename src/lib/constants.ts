@@ -7,12 +7,10 @@ import {
 } from "@/components/icons/medical-icons"
 
 // ─── Booking Toggle ──────────────────────────────────────────────
-// Online booking is paused for now. While BOOKING_ENABLED is false,
-// every "Book" entry point becomes a "Call to Book" phone action and
-// the /book page shows a call-us notice instead of the booking flow.
-// To re-enable online booking later, flip this to true — no other
-// changes required. The booking flow code is left fully intact.
-export const BOOKING_ENABLED = false
+// Online booking is routed to each clinic's official Ocean booking page.
+// While BOOKING_ENABLED is false, every global "Book" entry point becomes
+// a "Call to Book" phone action and /book shows a call-us notice instead.
+export const BOOKING_ENABLED = true
 
 // Phone used by global (non-clinic-specific) "Call to Book" buttons
 // when no preferred clinic is selected. Uses a real clinic line, not
@@ -75,6 +73,8 @@ export const LOCATIONS: ClinicLocation[] = [
     phone: "905-434-1912",
     fax: "905-595-1414",
     email: "Valleyviewmedical.css@gmail.com",
+    bookingUrl:
+      "https://ocean.cognisantmd.com/online-booking/adb0456d-e954-44d3-b5ba-f3c75e48e345",
     googleMapsUrl:
       "https://www.google.com/maps/dir/?api=1&destination=769%20Borden%20Ave%2C%20Peterborough%2C%20ON",
     lat: 44.284,
@@ -100,6 +100,8 @@ export const LOCATIONS: ClinicLocation[] = [
     postalCode: "K9K 2A4",
     phone: "705-813-8007",
     email: "Valleyviewmedical.lss@gmail.com",
+    bookingUrl:
+      "https://ocean.cognisantmd.com/online-booking/0fc11d64-70da-4264-acb3-35ad99f7cff5",
     googleMapsUrl:
       "https://www.google.com/maps/dir/?api=1&destination=1774%20Lansdowne%20St%2C%20Peterborough%2C%20ON%20K9K%202A4",
     lat: 44.281,

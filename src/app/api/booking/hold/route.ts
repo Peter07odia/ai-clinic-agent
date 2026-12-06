@@ -1,8 +1,16 @@
 import { NextResponse } from "next/server"
 import { getServiceClient } from "@/lib/supabase/service"
+import {
+  LEGACY_BOOKING_API_ENABLED,
+  legacyBookingUnavailableResponse,
+} from "@/lib/booking/legacy-api"
 import { holdSchema } from "@/lib/booking/schemas"
 
 export async function POST(req: Request) {
+  if (!LEGACY_BOOKING_API_ENABLED) {
+    return legacyBookingUnavailableResponse()
+  }
+
   const body = await req.json().catch(() => null)
   const parsed = holdSchema.safeParse(body)
   if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400 })

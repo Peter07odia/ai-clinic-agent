@@ -192,6 +192,7 @@ export function LocationCard({ location, waitMinutes }: LocationCardProps) {
                     href={location.bookingUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`Book at ${location.shortName} through Ocean (opens in a new tab)`}
                   >
                     Book Here
                   </a>
